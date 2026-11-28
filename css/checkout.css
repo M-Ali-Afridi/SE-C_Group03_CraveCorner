@@ -312,6 +312,12 @@
   font-weight: 600;
 }
 
+/* "Free" label shown in the Delivery Fee row when Pickup is selected */
+.delivery-free {
+  color: var(--cc-sage);
+  font-weight: 600;
+}
+
 .summary-total-row {
   margin-bottom: 1.25rem;
   font-size: 1.15rem;

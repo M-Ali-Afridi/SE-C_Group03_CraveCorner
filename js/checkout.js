@@ -1,7 +1,6 @@
 /* =============================================================
    js/checkout.js  —  Crave Corner · Checkout Page
    Member 2 (Ordering) | Branch: i263145
-   Phase 1: cart data loading and order summary rendering
    ============================================================= */
 
 /* ----------------------------------------------------------------
@@ -17,8 +16,10 @@ var ORDER_STORAGE_KEY = "cc_last_order";     // localStorage key for the most re
 var ORDERS_LIST_KEY   = "cc_orders";         // localStorage key for the full order history list
 var FORM_STORAGE_KEY  = "cc_checkout_form";  // localStorage key for auto-saved form values
 
-var DELIVERY_FEE         = 150;       // flat delivery fee in PKR
-var PICKUP_FEE           = 0;         // fee charged when customer selects Pickup
+// Flat delivery fee in Rs. when Delivery is chosen (Pickup is free)
+var DELIVERY_FEE         = 200;
+// Fee charged when customer selects Pickup (always Rs. 0)
+var PICKUP_FEE           = 0;
 var TAX_RATE             = 0.05;      // 5% tax applied to the subtotal
 var VALID_PROMO_CODE     = "CRAVE10"; // the only accepted promo code
 var PROMO_DISCOUNT_RATE  = 0.10;     // 10% discount applied when promo is active
@@ -88,8 +89,11 @@ function loadPromo() {
     } catch (e) {
         return "";
     }
-    if (obj && obj.code === VALID_PROMO_CODE) {
-        return VALID_PROMO_CODE;
+    if (obj && typeof obj.code === "string") {
+        var cleanCode = obj.code.trim().toUpperCase();
+        if (cleanCode === VALID_PROMO_CODE) {
+            return VALID_PROMO_CODE;
+        }
     }
     return "";
 }
@@ -164,6 +168,23 @@ function showOrderItems(cartItems) {
    TOTALS CALCULATION & DISPLAY
    ================================================================ */
 
+// Checks whether Delivery is selected (returns false when Pickup is checked)
+function isDeliverySelected() {
+    var pickupRadio = document.getElementById("type-pickup");
+    if (pickupRadio && pickupRadio.checked) {
+        return false;
+    }
+    return true;
+}
+
+// Returns Rs. 200 for Delivery or Rs. 0 for Pickup
+function calculateDeliveryFee(isDelivery) {
+    if (isDelivery) {
+        return DELIVERY_FEE;
+    }
+    return PICKUP_FEE;
+}
+
 // Calculate all monetary totals from the cart items.
 // isDelivery: true = charge DELIVERY_FEE, false = PICKUP_FEE (free)
 // Returns an object: { subtotal, deliveryFee, taxAmount,
@@ -175,7 +196,7 @@ function calculateTotals(cartItems, isDelivery) {
     }
     subtotal = Math.round(subtotal);
 
-    var fee = isDelivery ? DELIVERY_FEE : PICKUP_FEE;
+    var fee = calculateDeliveryFee(isDelivery);
 
     var taxAmount = Math.round(subtotal * TAX_RATE);
 
@@ -195,7 +216,8 @@ function calculateTotals(cartItems, isDelivery) {
     };
 }
 
-// Push totals into the summary panel DOM elements
+// Push totals into the summary panel DOM elements.
+// When Pickup is chosen, shows "Free" in sage green for the Delivery Fee row.
 function showTotals(totals) {
     var subEl    = document.getElementById("summary-subtotal");
     var delEl    = document.getElementById("summary-delivery");
@@ -206,7 +228,18 @@ function showTotals(totals) {
     var mobTotal = document.getElementById("mobile-summary-total");
 
     if (subEl)    { subEl.textContent    = formatPrice(totals.subtotal); }
-    if (delEl)    { delEl.textContent    = totals.deliveryFee === 0 ? "Free" : formatPrice(totals.deliveryFee); }
+
+    // Show "Free" in sage green for Pickup, or the price for Delivery
+    if (delEl) {
+        if (totals.deliveryFee === 0) {
+            delEl.textContent = "Free";
+            delEl.classList.add("delivery-free");
+        } else {
+            delEl.textContent = formatPrice(totals.deliveryFee);
+            delEl.classList.remove("delivery-free");
+        }
+    }
+
     if (taxEl)    { taxEl.textContent    = formatPrice(totals.taxAmount); }
     if (totalEl)  { totalEl.textContent  = formatPrice(totals.totalAmount); }
     if (mobTotal) { mobTotal.textContent = formatPrice(totals.totalAmount); }
@@ -324,8 +357,7 @@ function validatePhone() {
 // Validate the Delivery Address field.
 // Only required when Delivery (not Pickup) is selected.
 function validateAddress() {
-    var deliveryRadio = document.querySelector('[name="deliveryType"][value="delivery"]');
-    var isDelivery    = deliveryRadio && deliveryRadio.checked;
+    var isDelivery = isDeliverySelected();
 
     if (!isDelivery) {
         // Pickup — address is not needed; clear any existing error state
@@ -464,14 +496,26 @@ function attachFieldListeners() {
    ================================================================ */
 
 // Called when the delivery/pickup radio changes.
-// Shows or hides the delivery address field and recalculates the total.
+// Shows or hides the delivery address field, updates required state, and recalculates totals.
 function chooseDeliveryType() {
-    var deliveryRadio = document.querySelector('[name="deliveryType"][value="delivery"]');
-    var addressGroup  = document.getElementById("address-group");
-    var isDelivery    = deliveryRadio && deliveryRadio.checked;
+    var isDelivery   = isDeliverySelected();
+    var addressGroup = document.getElementById("address-group");
+    var addrField    = document.getElementById("customer-address");
 
     if (addressGroup) {
-        addressGroup.style.display = isDelivery ? "" : "none";
+        if (isDelivery) {
+            addressGroup.style.display = "";
+        } else {
+            addressGroup.style.display = "none";
+        }
+    }
+
+    if (addrField) {
+        addrField.required = isDelivery;
+    }
+
+    if (!isDelivery) {
+        validateAddress();
     }
 
     var cartItems = loadCart();
@@ -493,7 +537,7 @@ function saveFormValues() {
         var phoneField = document.getElementById("customer-phone");
         var addrField  = document.getElementById("customer-address");
         var payRadio   = document.querySelector('[name="paymentMethod"]:checked');
-        var delRadio   = document.querySelector('[name="deliveryType"]:checked');
+        var delValue   = isDeliverySelected() ? "Delivery" : "Pickup";
 
         var formData = {
             name:         nameField  ? nameField.value  : "",
@@ -501,7 +545,7 @@ function saveFormValues() {
             phone:        phoneField ? phoneField.value : "",
             address:      addrField  ? addrField.value  : "",
             payment:      payRadio   ? payRadio.value   : "",
-            deliveryType: delRadio   ? delRadio.value   : "delivery"
+            deliveryType: delValue
         };
         localStorage.setItem(FORM_STORAGE_KEY, JSON.stringify(formData));
     } catch (e) {
@@ -509,21 +553,24 @@ function saveFormValues() {
     }
 }
 
-// Restore saved form values from localStorage on page load
+// Restore saved form values from localStorage on page load.
+// If no delivery type was saved, defaults to "Delivery" so the fee row
+// always shows "Rs. 200" on first load — never blank.
 function loadFormValues() {
     var raw = "";
     try {
         raw = localStorage.getItem(FORM_STORAGE_KEY);
     } catch (e) {
-        return;
+        // Can't read storage — just apply the default delivery type below
     }
-    if (!raw) { return; }
 
     var data = {};
-    try {
-        data = JSON.parse(raw);
-    } catch (e) {
-        return;
+    if (raw) {
+        try {
+            data = JSON.parse(raw);
+        } catch (e) {
+            data = {};
+        }
     }
 
     var nameField  = document.getElementById("customer-name");
@@ -541,12 +588,26 @@ function loadFormValues() {
         if (payRadio) { payRadio.checked = true; }
     }
 
-    if (data.deliveryType) {
-        var delRadio = document.querySelector('[name="deliveryType"][value="' + data.deliveryType + '"]');
-        if (delRadio) { delRadio.checked = true; }
+    // Restore delivery type (case-insensitive); default to Delivery if missing or blank
+    var savedDeliveryType = "";
+    if (data && typeof data.deliveryType === "string") {
+        savedDeliveryType = data.deliveryType.trim().toLowerCase();
     }
 
-    // Apply the restored delivery type (show/hide address, recalc fee)
+    var deliveryRadio = document.getElementById("type-delivery");
+    var pickupRadio   = document.getElementById("type-pickup");
+
+    if (savedDeliveryType === "pickup") {
+        if (pickupRadio) {
+            pickupRadio.checked = true;
+        }
+    } else {
+        if (deliveryRadio) {
+            deliveryRadio.checked = true;
+        }
+    }
+
+    // Apply the restored/default delivery type (shows/hides address field, recalculates fee)
     chooseDeliveryType();
 }
 
@@ -581,8 +642,7 @@ function placeOrder() {
         return;
     }
 
-    var deliveryRadio = document.querySelector('[name="deliveryType"][value="delivery"]');
-    var isDelivery    = deliveryRadio && deliveryRadio.checked;
+    var isDelivery    = isDeliverySelected();
     var totals        = calculateTotals(cartItems, isDelivery);
 
     var payRadio   = document.querySelector('[name="paymentMethod"]:checked');
@@ -656,7 +716,7 @@ function goBackToCart() {
 }
 
 /* ================================================================
-   INITIALISATION — entry point (Phase 2: + delivery toggle)
+   INITIALISATION — entry point
    ================================================================ */
 function initCheckoutPage() {
     var cartItems = loadCart();
@@ -666,6 +726,7 @@ function initCheckoutPage() {
     var mobileSummary  = document.getElementById("mobile-summary-bar");
 
     if (cartItems.length === 0) {
+        document.body.classList.remove("has-checkout-items");
         if (emptySection)   { emptySection.classList.remove("d-none"); }
         if (checkoutLayout) { checkoutLayout.classList.add("d-none");  }
         if (mobileSummary)  { mobileSummary.classList.add("d-none");   }
@@ -679,20 +740,25 @@ function initCheckoutPage() {
         return;
     }
 
+    document.body.classList.add("has-checkout-items");
     if (emptySection)   { emptySection.classList.add("d-none");      }
     if (checkoutLayout) { checkoutLayout.classList.remove("d-none"); }
     if (mobileSummary)  { mobileSummary.classList.remove("d-none");  }
 
     showOrderItems(cartItems);
 
-    // Restore saved form values and trigger delivery toggle
-    loadFormValues();
+    // Before restoring the form, make sure the Delivery radio is checked by default.
+    // loadFormValues() will override this only if the user previously chose Pickup.
+    // This guarantees the fee row always shows "Rs. 200" on the very first visit.
+    var deliveryDefaultRadio = document.getElementById("type-delivery");
+    if (deliveryDefaultRadio) {
+        deliveryDefaultRadio.checked = true;
+    }
 
-    // Calculate and show totals (chooseDeliveryType is already called inside loadFormValues)
-    var deliveryRadio = document.querySelector('[name="deliveryType"][value="delivery"]');
-    var isDelivery    = deliveryRadio && deliveryRadio.checked;
-    var totals        = calculateTotals(cartItems, isDelivery);
-    showTotals(totals);
+    // Restore saved form values and trigger delivery toggle + totals display.
+    // loadFormValues() calls chooseDeliveryType() which calls calculateTotals()
+    // and showTotals() — so the fee row and mobile bar are always filled.
+    loadFormValues();
 
     // Wire up Back to Cart button
     var backBtn = document.getElementById("back-to-cart-btn");

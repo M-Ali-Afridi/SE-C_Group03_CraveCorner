@@ -33,8 +33,8 @@ const CART_STORAGE_KEY = "cc_cart";
 // localStorage key where the active promo code object is saved
 const PROMO_STORAGE_KEY = "cravePromo";
 
-// Delivery fee in PKR when the cart has at least one item
-const DELIVERY_FEE = 150;
+// Delivery fee in Rs. when the cart has items (Rs. 200; Pickup is free on Checkout)
+const DELIVERY_FEE = 200;
 
 // Sales tax rate (5% of subtotal)
 const TAX_RATE = 0.05;
@@ -542,17 +542,23 @@ function showPromoMessage(message, isSuccess) {
   }
 }
 
+// Returns Rs. 200 delivery fee when the cart has items, or Rs. 0 when empty
+function calculateDeliveryFee(cartItems) {
+  if (cartItems && cartItems.length > 0) {
+    return DELIVERY_FEE;
+  }
+  return 0;
+}
+
 // Calculates subtotal, delivery fee, 5% tax, promo discount, and final total
 function calculateTotals(cartItems) {
   var subtotal = 0;
   for (var i = 0; i < cartItems.length; i = i + 1) {
     subtotal = subtotal + (cartItems[i].unitPrice * cartItems[i].quantity);
   }
+  subtotal = Math.round(subtotal);
 
-  var deliveryFee = 0;
-  if (cartItems.length > 0) {
-    deliveryFee = DELIVERY_FEE;
-  }
+  var deliveryFee = calculateDeliveryFee(cartItems);
 
   var taxAmount = Math.round(subtotal * TAX_RATE);
 
