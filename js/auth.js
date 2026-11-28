@@ -110,6 +110,9 @@
       // Ignore storage write errors
     }
 
+    // Swap cc_favorites to the newly logged-in user's saved list
+    switchFavoritesOwner(user.email);
+
     return sessionData;
   }
 
@@ -130,6 +133,50 @@
    */
   function normalizeEmail(email) {
     return String(email || "").trim().toLowerCase();
+  }
+
+  /**
+   * Swaps cc_favorites to belong to newEmail (string) or no one (null/undefined).
+   * Saves the outgoing owner's list under cc_favorites_user_<email>, then
+   * restores the incoming owner's list into cc_favorites (or removes it).
+   * Duplicated verbatim in js/account.js because account.html does not load auth.js.
+   */
+  function switchFavoritesOwner(newEmail) {
+    try {
+      var ownerKey = "cc_favorites_owner";
+      var favKey   = "cc_favorites";
+
+      // Step 1 – persist the current owner's list before switching away
+      var currentOwner = window.localStorage.getItem(ownerKey);
+      if (currentOwner) {
+        var currentFav = window.localStorage.getItem(favKey);
+        if (currentFav !== null) {
+          window.localStorage.setItem("cc_favorites_user_" + currentOwner, currentFav);
+        }
+      }
+
+      // Step 2 – record (or clear) the new owner
+      var nextOwner = newEmail ? String(newEmail).trim().toLowerCase() : null;
+      if (nextOwner) {
+        window.localStorage.setItem(ownerKey, nextOwner);
+      } else {
+        window.localStorage.removeItem(ownerKey);
+      }
+
+      // Step 3 – load the new owner's saved list (or start fresh)
+      if (nextOwner) {
+        var saved = window.localStorage.getItem("cc_favorites_user_" + nextOwner);
+        if (saved !== null) {
+          window.localStorage.setItem(favKey, saved);
+        } else {
+          window.localStorage.removeItem(favKey);
+        }
+      } else {
+        window.localStorage.removeItem(favKey);
+      }
+    } catch (error) {
+      // Ignore storage access errors so the rest of the app stays responsive
+    }
   }
 
   /**
@@ -621,6 +668,8 @@
     }
 
     clearSession();
+    // Swap cc_favorites away from the logged-out user (visitor gets no list)
+    switchFavoritesOwner(null);
     syncHeaderAccountState(null);
 
     var loginForm = document.getElementById("login-form");
