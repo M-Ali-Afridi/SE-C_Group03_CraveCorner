@@ -3,6 +3,7 @@
    Reads ?id=<dish-id> from the URL, renders dish details from MENU_ITEMS,
    manages size/add-ons/quantity, updates live totals, saves to cc_cart and
    cc_recent in localStorage, and renders related dishes.
+   Now includes real dish photos with fallback to placeholder.
    ========================================================================== */
 
 (function () {
@@ -158,7 +159,69 @@
   }
 
   /**
+   * Creates the fallback placeholder block for when an image is missing or fails.
+   * Shows dish name and category but NOT "coming soon".
+   */
+  function createPhotoPlaceholder(dish) {
+    var photoBox = document.createElement("div");
+    photoBox.className = "cc-photo-placeholder";
+    photoBox.setAttribute("role", "img");
+    photoBox.setAttribute("aria-label", dish.name + " (" + dish.category + ")");
+
+    var photoCat = document.createElement("span");
+    photoCat.className = "cc-photo-placeholder-category";
+    photoCat.textContent = dish.category;
+
+    var photoName = document.createElement("span");
+    photoName.className = "cc-photo-placeholder-title";
+    photoName.textContent = dish.name;
+
+    photoBox.appendChild(photoCat);
+    photoBox.appendChild(photoName);
+    return photoBox;
+  }
+
+  /**
+   * Creates a small thumbnail image for Recently Viewed / You May Also Like cards.
+   * Lazy-loaded, 4:3 aspect ratio. Falls back to a small placeholder on error.
+   */
+  function createSmallThumbnail(item) {
+    var imageUrl = typeof getDishImageUrl === "function" ? getDishImageUrl(item) : "";
+
+    if (!imageUrl) {
+      // Return a small placeholder
+      var placeholder = document.createElement("div");
+      placeholder.className = "cc-small-card-thumb-placeholder";
+      placeholder.textContent = item.name;
+      return placeholder;
+    }
+
+    var wrap = document.createElement("div");
+    wrap.className = "cc-small-card-thumb-wrap";
+
+    var img = document.createElement("img");
+    img.className = "cc-small-card-thumb";
+    img.src = imageUrl;
+    img.alt = item.name;
+    img.width = 400;
+    img.height = 300;
+    img.loading = "lazy";
+    img.decoding = "async";
+
+    img.addEventListener("error", function () {
+      var fallback = document.createElement("div");
+      fallback.className = "cc-small-card-thumb-placeholder";
+      fallback.textContent = item.name;
+      wrap.replaceWith(fallback);
+    });
+
+    wrap.appendChild(img);
+    return wrap;
+  }
+
+  /**
    * Creates a small linked card for Recently Viewed and You May Also Like rows.
+   * Now includes a thumbnail at the top of each card.
    */
   function createSmallDishCard(item) {
     var col = document.createElement("div");
@@ -167,6 +230,13 @@
     var linkCard = document.createElement("a");
     linkCard.href = "dish-details.html?id=" + encodeURIComponent(item.id);
     linkCard.className = "cc-card cc-small-card h-100";
+
+    // Thumbnail at the top
+    linkCard.appendChild(createSmallThumbnail(item));
+
+    // Text content
+    var cardBody = document.createElement("div");
+    cardBody.className = "cc-small-card-body";
 
     var title = document.createElement("h3");
     title.className = "cc-small-card-title";
@@ -181,8 +251,9 @@
       price.textContent = formatPrice(item.price);
     }
 
-    linkCard.appendChild(title);
-    linkCard.appendChild(price);
+    cardBody.appendChild(title);
+    cardBody.appendChild(price);
+    linkCard.appendChild(cardBody);
     col.appendChild(linkCard);
 
     return col;
@@ -337,31 +408,37 @@
     var row = document.createElement("div");
     row.className = "row g-4 align-items-start";
 
-    // Left column: Photo placeholder block
+    // Left column: Dish photo (or placeholder fallback)
     var leftCol = document.createElement("div");
     leftCol.className = "col-12 col-lg-5";
 
-    var photoBox = document.createElement("div");
-    photoBox.className = "cc-photo-placeholder";
-    photoBox.setAttribute("role", "img");
-    photoBox.setAttribute("aria-label", dish.name + " (" + dish.category + ") photo placeholder");
+    var imageUrl = typeof getDishImageUrl === "function" ? getDishImageUrl(dish) : "";
 
-    var photoCat = document.createElement("span");
-    photoCat.className = "cc-photo-placeholder-category";
-    photoCat.textContent = dish.category;
+    if (imageUrl) {
+      // Show real dish photo
+      var photoWrap = document.createElement("div");
+      photoWrap.className = "cc-detail-photo-wrap";
 
-    var photoName = document.createElement("span");
-    photoName.className = "cc-photo-placeholder-title";
-    photoName.textContent = dish.name;
+      var photoImg = document.createElement("img");
+      photoImg.className = "cc-detail-photo";
+      photoImg.src = imageUrl;
+      photoImg.alt = "Photo of " + dish.name;
+      photoImg.width = 800;
+      photoImg.height = 600;
+      // No lazy loading - this is the main image
 
-    var photoNote = document.createElement("span");
-    photoNote.className = "cc-photo-placeholder-note";
-    photoNote.textContent = "Dish photo coming soon";
+      // If image fails, fall back to placeholder (without "coming soon")
+      photoImg.addEventListener("error", function () {
+        var fallback = createPhotoPlaceholder(dish);
+        photoWrap.replaceWith(fallback);
+      });
 
-    photoBox.appendChild(photoCat);
-    photoBox.appendChild(photoName);
-    photoBox.appendChild(photoNote);
-    leftCol.appendChild(photoBox);
+      photoWrap.appendChild(photoImg);
+      leftCol.appendChild(photoWrap);
+    } else {
+      // No image available - show placeholder without "coming soon"
+      leftCol.appendChild(createPhotoPlaceholder(dish));
+    }
 
     // Right column: Dish info & customization options
     var rightCol = document.createElement("div");

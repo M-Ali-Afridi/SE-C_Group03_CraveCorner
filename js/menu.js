@@ -2,6 +2,7 @@
    Crave Corner - Menu Page Script (js/menu.js)
    Renders menu cards from MENU_ITEMS and handles live search, category filter,
    favourite toggling (saved in localStorage key "cc_favorites"), and details links.
+   Now includes dish photos with lazy loading and fallback placeholders.
    ========================================================================== */
 
 (function () {
@@ -193,7 +194,59 @@
   }
 
   /**
+   * Creates a placeholder block shown when an image fails to load or is missing.
+   * Matches the same 4:3 aspect ratio as the real photo.
+   */
+  function createImagePlaceholder(item) {
+    var placeholder = document.createElement("div");
+    placeholder.className = "cc-dish-img-placeholder";
+    placeholder.setAttribute("role", "img");
+    placeholder.setAttribute("aria-label", "Photo of " + item.name);
+
+    var nameSpan = document.createElement("span");
+    nameSpan.className = "cc-dish-img-placeholder-name";
+    nameSpan.textContent = item.name;
+
+    placeholder.appendChild(nameSpan);
+    return placeholder;
+  }
+
+  /**
+   * Creates the image element (or placeholder) for the top of a dish card.
+   * Uses getDishImageUrl() from menu-data.js to build the correct path.
+   */
+  function createDishImage(item) {
+    var imageUrl = typeof getDishImageUrl === "function" ? getDishImageUrl(item) : "";
+
+    if (!imageUrl) {
+      return createImagePlaceholder(item);
+    }
+
+    var wrapper = document.createElement("div");
+    wrapper.className = "cc-dish-img-wrap";
+
+    var img = document.createElement("img");
+    img.className = "cc-dish-img";
+    img.src = imageUrl;
+    img.alt = "Photo of " + item.name;
+    img.width = 800;
+    img.height = 600;
+    img.loading = "lazy";
+    img.decoding = "async";
+
+    // If the image fails to load, replace with the placeholder
+    img.addEventListener("error", function () {
+      var placeholder = createImagePlaceholder(item);
+      wrapper.replaceWith(placeholder);
+    });
+
+    wrapper.appendChild(img);
+    return wrapper;
+  }
+
+  /**
    * Builds one Bootstrap grid column containing an <article class="cc-card"> dish card.
+   * The image sits flush at the top; text content has padding below it.
    */
   function createDishCard(item) {
     var col = document.createElement("div");
@@ -201,6 +254,16 @@
 
     var card = document.createElement("article");
     card.className = "cc-card cc-menu-card h-100";
+
+    // Dish photo at the top of the card (edge to edge)
+    card.appendChild(createDishImage(item));
+
+    // Favourite heart button (sits on top of the photo)
+    card.appendChild(createFavoriteButton(item));
+
+    // Card body with padding for text content
+    var cardBody = document.createElement("div");
+    cardBody.className = "cc-menu-card-body";
 
     var headerBlock = document.createElement("div");
     headerBlock.className = "cc-menu-card-header";
@@ -227,9 +290,10 @@
     footerBlock.appendChild(createPriceElement(item));
     footerBlock.appendChild(detailsLink);
 
-    card.appendChild(createFavoriteButton(item));
-    card.appendChild(headerBlock);
-    card.appendChild(footerBlock);
+    cardBody.appendChild(headerBlock);
+    cardBody.appendChild(footerBlock);
+
+    card.appendChild(cardBody);
     col.appendChild(card);
 
     return col;

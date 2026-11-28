@@ -1,6 +1,7 @@
 /* ==========================================================================
    Crave Corner - Dish Details Page Stylesheet (css/dish-details.css)
    Page-specific styles using only CSS variables from css/style.css.
+   Now includes real dish photo and thumbnail styles.
    ========================================================================== */
 
 /* Back link focus ring */
@@ -9,12 +10,30 @@
   outline-offset: 2px;
 }
 
-/* Dish photo placeholder block */
+/* ---- Main dish photo (large, 4:3, rounded, bordered) ---- */
+.cc-detail-photo-wrap {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  border-radius: 0.75rem;
+  border: 1px solid var(--cc-border);
+  background-color: var(--cc-cream);
+}
+
+.cc-detail-photo {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Dish photo placeholder block (fallback when no image or load error) */
 .cc-photo-placeholder {
   background-color: var(--cc-cream);
   border: 2px dashed var(--cc-brown);
   border-radius: 0.75rem;
-  min-height: 280px;
+  aspect-ratio: 4 / 3;
+  width: 100%;
   padding: 2rem;
   display: flex;
   flex-direction: column;
@@ -156,13 +175,13 @@
   font-size: 1.25rem;
 }
 
-/* Small linked cards for Recently viewed & You may also like */
+/* ---- Small linked cards for Recently viewed & You may also like ---- */
 .cc-small-card {
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
   text-decoration: none;
-  padding: 1rem 1.15rem;
+  padding: 0;
+  overflow: hidden;
   transition: border-color 0.15s ease, transform 0.15s ease;
 }
 
@@ -177,6 +196,43 @@
   outline-offset: 2px;
 }
 
+/* Thumbnail at the top of small cards */
+.cc-small-card-thumb-wrap {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  background-color: var(--cc-cream);
+}
+
+.cc-small-card-thumb {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Thumbnail placeholder when no image */
+.cc-small-card-thumb-placeholder {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  background-color: var(--cc-cream);
+  border-bottom: 1px solid var(--cc-border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 1rem;
+  font-family: var(--cc-font-heading);
+  color: var(--cc-brown);
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+/* Text content below thumbnail */
+.cc-small-card-body {
+  padding: 1rem 1.15rem;
+}
+
 .cc-small-card-title {
   color: var(--cc-brown);
   font-size: 1.05rem;
@@ -185,4 +241,12 @@
 
 .cc-empty-note {
   color: var(--cc-dark-text);
+}
+
+/* ---- Responsive: photo above details on mobile ---- */
+@media (max-width: 991.98px) {
+  .cc-detail-photo-wrap,
+  .cc-photo-placeholder {
+    margin-bottom: 1.5rem;
+  }
 }
