@@ -158,6 +158,99 @@
   }
 
   /**
+   * Creates an image element wrapped in a 4:3 container, with an onerror fallback.
+   */
+  function createImageWithFallback(item, options) {
+    var imageUrl = typeof getDishImageUrl === "function" ? getDishImageUrl(item) : "";
+    if (!imageUrl) {
+      console.warn("Image not found: " + item.name);
+      return options.buildFallback(item);
+    }
+
+    var wrap = document.createElement("div");
+    wrap.className = options.wrapClass;
+
+    var img = document.createElement("img");
+    img.className = options.imgClass;
+    img.src = imageUrl;
+    img.alt = options.altText;
+    img.width = 800;
+    img.height = 600;
+    img.decoding = "async";
+    if (options.lazy) {
+      img.loading = "lazy";
+    }
+
+    img.onerror = function () {
+      console.warn("Image not found: " + imageUrl);
+      wrap.replaceWith(options.buildFallback(item));
+    };
+
+    wrap.appendChild(img);
+    return wrap;
+  }
+
+  /**
+   * Creates the fallback block shown if the main dish photo fails to load.
+   */
+  function createDishPhotoFallback(dish) {
+    var box = document.createElement("div");
+    box.className = "cc-photo-fallback";
+    box.setAttribute("role", "img");
+    box.setAttribute("aria-label", "Photo of " + dish.name);
+
+    var cat = document.createElement("span");
+    cat.className = "cc-photo-fallback-category";
+    cat.textContent = dish.category;
+
+    var title = document.createElement("span");
+    title.className = "cc-photo-fallback-title";
+    title.textContent = dish.name;
+
+    box.appendChild(cat);
+    box.appendChild(title);
+    return box;
+  }
+
+  /**
+   * Creates the large 4:3 dish photo for the details page (loaded eagerly).
+   */
+  function createDishPhoto(dish) {
+    return createImageWithFallback(dish, {
+      wrapClass: "cc-detail-photo-wrap",
+      imgClass: "cc-detail-photo",
+      altText: "Photo of " + dish.name,
+      lazy: false,
+      buildFallback: createDishPhotoFallback
+    });
+  }
+
+  /**
+   * Creates a cream 4:3 fallback thumbnail for small dish cards.
+   */
+  function createSmallThumbnailFallback(item) {
+    var fallback = document.createElement("div");
+    fallback.className = "cc-small-card-thumb-fallback";
+    fallback.setAttribute("role", "img");
+    fallback.setAttribute("aria-label", item.name);
+    fallback.textContent = item.name;
+    return fallback;
+  }
+
+  /**
+   * Creates a lazy-loaded 4:3 thumbnail for Recently viewed and You may also like cards.
+   */
+  function createSmallThumbnail(item) {
+    return createImageWithFallback(item, {
+      wrapClass: "cc-small-card-thumb-wrap",
+      imgClass: "cc-small-card-thumb",
+      altText: item.name,
+      lazy: true,
+      buildFallback: createSmallThumbnailFallback
+    });
+  }
+
+  /**
    * Creates a small linked card for Recently Viewed and You May Also Like rows.
    */
   function createSmallDishCard(item) {
@@ -167,6 +260,9 @@
     var linkCard = document.createElement("a");
     linkCard.href = "dish-details.html?id=" + encodeURIComponent(item.id);
     linkCard.className = "cc-card cc-small-card h-100";
+
+    var cardBody = document.createElement("div");
+    cardBody.className = "cc-small-card-body";
 
     var title = document.createElement("h3");
     title.className = "cc-small-card-title";
@@ -181,8 +277,11 @@
       price.textContent = formatPrice(item.price);
     }
 
-    linkCard.appendChild(title);
-    linkCard.appendChild(price);
+    cardBody.appendChild(title);
+    cardBody.appendChild(price);
+
+    linkCard.appendChild(createSmallThumbnail(item));
+    linkCard.appendChild(cardBody);
     col.appendChild(linkCard);
 
     return col;
@@ -337,31 +436,10 @@
     var row = document.createElement("div");
     row.className = "row g-4 align-items-start";
 
-    // Left column: Photo placeholder block
+    // Left column: Dish photo (sits above dish details on mobile)
     var leftCol = document.createElement("div");
     leftCol.className = "col-12 col-lg-5";
-
-    var photoBox = document.createElement("div");
-    photoBox.className = "cc-photo-placeholder";
-    photoBox.setAttribute("role", "img");
-    photoBox.setAttribute("aria-label", dish.name + " (" + dish.category + ") photo placeholder");
-
-    var photoCat = document.createElement("span");
-    photoCat.className = "cc-photo-placeholder-category";
-    photoCat.textContent = dish.category;
-
-    var photoName = document.createElement("span");
-    photoName.className = "cc-photo-placeholder-title";
-    photoName.textContent = dish.name;
-
-    var photoNote = document.createElement("span");
-    photoNote.className = "cc-photo-placeholder-note";
-    photoNote.textContent = "Dish photo coming soon";
-
-    photoBox.appendChild(photoCat);
-    photoBox.appendChild(photoName);
-    photoBox.appendChild(photoNote);
-    leftCol.appendChild(photoBox);
+    leftCol.appendChild(createDishPhoto(dish));
 
     // Right column: Dish info & customization options
     var rightCol = document.createElement("div");
