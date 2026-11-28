@@ -250,6 +250,31 @@ function updateCartBadge() {
    Cart Rendering Functions
    -------------------------------------------------------------------------- */
 
+// Finds the matching dish in MENU_ITEMS by id so cart items can resolve their photo
+function findMenuDish(item) {
+  if (typeof MENU_ITEMS === "undefined" || !item) {
+    return null;
+  }
+  for (var i = 0; i < MENU_ITEMS.length; i = i + 1) {
+    if (MENU_ITEMS[i].id === item.id) {
+      return MENU_ITEMS[i];
+    }
+  }
+  return null;
+}
+
+// Resolves the image URL for a cart item from its saved image path or MENU_ITEMS
+function resolveCartItemImage(item) {
+  if (item.image) {
+    return buildImagePath(item.image);
+  }
+  if (typeof getDishImageUrl === "function") {
+    var matchedDish = findMenuDish(item);
+    return getDishImageUrl(matchedDish || item);
+  }
+  return "";
+}
+
 // Builds one white product card DOM element for a cart item
 function createCartItemCard(item, index) {
   var card = document.createElement("article");
@@ -267,15 +292,21 @@ function createCartItemCard(item, index) {
   fallback.textContent = item.name.charAt(0).toUpperCase();
   fallback.setAttribute("aria-hidden", "true");
 
-  if (item.image) {
+  var resolvedImageUrl = resolveCartItemImage(item);
+  if (resolvedImageUrl) {
     var img = document.createElement("img");
     img.className = "product-image";
-    img.src = buildImagePath(item.image);
-    img.alt = item.name;
-    img.addEventListener("error", function () {
+    img.src = resolvedImageUrl;
+    img.alt = "Photo of " + item.name;
+    img.width = 800;
+    img.height = 600;
+    img.loading = "lazy";
+    img.decoding = "async";
+    img.onerror = function () {
+      console.warn("Image not found: " + resolvedImageUrl);
       img.style.display = "none";
       fallback.style.display = "block";
-    });
+    };
     fallback.style.display = "none";
     imageWrap.appendChild(img);
     imageWrap.appendChild(fallback);
@@ -633,22 +664,22 @@ function addSampleItems() {
     {
       lineId: "margherita-large-extra-cheese",
       id: "classic-margherita-pizza",
-      name: "Margherita Pizza",
+      name: "Classic Margherita Pizza",
       unitPrice: 1200,
       price: 1200,
       quantity: 1,
-      image: "images/margherita.jpg",
+      image: "images/menu/classic-margherita-pizza.webp",
       size: "Large",
       addons: ["Extra Cheese"]
     },
     {
       lineId: "french-fries-regular",
       id: "regular-fries",
-      name: "French Fries",
+      name: "Regular Fries",
       unitPrice: 350,
       price: 350,
       quantity: 1,
-      image: "images/fries.jpg",
+      image: "images/menu/regular-fries.webp",
       size: "",
       addons: []
     }

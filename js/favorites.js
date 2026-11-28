@@ -137,6 +137,9 @@
         var existingQty = Number(line.quantity !== undefined ? line.quantity : line.qty);
         line.quantity = (isNaN(existingQty) || existingQty < 1 ? 0 : existingQty) + newItem.quantity;
         line.unitPrice = newItem.unitPrice;
+        if (!line.image && newItem.image) {
+          line.image = newItem.image;
+        }
         matched = true;
         break;
       }
@@ -195,6 +198,55 @@
      ------------------------------------------------------------------------- */
 
   /**
+   * Creates a 4:3 cream fallback block showing the dish name when a photo fails to load.
+   */
+  function createFavImagePlaceholder(dish) {
+    var imgArea = document.createElement("div");
+    imgArea.className = "cc-fav-img-placeholder";
+    imgArea.setAttribute("role", "img");
+    imgArea.setAttribute("aria-label", "Photo of " + dish.name);
+
+    var nameSpan = document.createElement("span");
+    nameSpan.className = "cc-fav-img-placeholder-name";
+    nameSpan.textContent = dish.name;
+
+    imgArea.appendChild(nameSpan);
+    return imgArea;
+  }
+
+  /**
+   * Builds the 4:3 dish photo at the top of a favourite card with lazy loading
+   * and an onerror fallback to the cream placeholder.
+   */
+  function createFavImage(dish) {
+    var imageUrl = typeof getDishImageUrl === "function" ? getDishImageUrl(dish) : "";
+    if (!imageUrl) {
+      console.warn("Image not found: " + dish.name);
+      return createFavImagePlaceholder(dish);
+    }
+
+    var wrap = document.createElement("div");
+    wrap.className = "cc-fav-img-wrap";
+
+    var img = document.createElement("img");
+    img.className = "cc-fav-img";
+    img.src = imageUrl;
+    img.alt = "Photo of " + dish.name;
+    img.width = 800;
+    img.height = 600;
+    img.loading = "lazy";
+    img.decoding = "async";
+
+    img.onerror = function () {
+      console.warn("Image not found: " + imageUrl);
+      wrap.replaceWith(createFavImagePlaceholder(dish));
+    };
+
+    wrap.appendChild(img);
+    return wrap;
+  }
+
+  /**
    * Builds and returns the full card element for a single favourite dish.
    * @param {object} dish  - Entry from MENU_ITEMS
    */
@@ -211,19 +263,8 @@
     card.className = "cc-fav-card";
     card.setAttribute("aria-label", dish.name);
 
-    /* -- Image placeholder -- */
-    var imgArea = document.createElement("div");
-    imgArea.className = "cc-fav-img-placeholder";
-    imgArea.setAttribute("role", "img");
-    imgArea.setAttribute("aria-label", dish.name + " image placeholder");
-    /* Inline SVG food icon (fork & knife) */
-    imgArea.innerHTML =
-      '<svg xmlns="http://www.w3.org/2000/svg" width="52" height="52" viewBox="0 0 24 24" ' +
-        'fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
-        '<path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"></path>' +
-        '<path d="M7 2v20"></path>' +
-        '<path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3zm0 0v7"></path>' +
-      '</svg>';
+    /* -- Dish photo at the top of the card -- */
+    var imgArea = createFavImage(dish);
 
     /* -- Card body -- */
     var body = document.createElement("div");
@@ -318,13 +359,15 @@
 
     addBtn.addEventListener("click", function () {
       /* Build the cart item in exactly the same shape as js/dish-details.js */
+      var dishImage = typeof getDishImageUrl === "function" ? getDishImageUrl(dish).replace(/^\.\.\//, "") : "";
       var cartItem = {
         id:        dish.id,
         name:      dish.name,
         size:      currentSize,   // null for non-pizza, "Small"/"Medium"/"Large" for pizza
         addons:    [],            // no add-ons from the favourites page
         quantity:  1,
-        unitPrice: currentUnitPrice
+        unitPrice: currentUnitPrice,
+        image:     dishImage
       };
       addItemToCart(cartItem);
       showStatus("Added \"" + dish.name + "\" to cart.");

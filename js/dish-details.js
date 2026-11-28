@@ -390,6 +390,9 @@
         var existingQty = Number(line.quantity !== undefined ? line.quantity : line.qty);
         line.quantity = (isNaN(existingQty) || existingQty < 1 ? 0 : existingQty) + newItem.quantity;
         line.unitPrice = newItem.unitPrice;
+        if (!line.image && newItem.image) {
+          line.image = newItem.image;
+        }
         matched = true;
         break;
       }
@@ -817,13 +820,15 @@
       validateQuantity(false);
       var pricing = getCurrentPricing();
 
+      var dishImage = typeof getDishImageUrl === "function" ? getDishImageUrl(dish).replace(/^\.\.\//, "") : "";
       addItemToCart({
         id: dish.id,
         name: dish.name,
         size: isPizza ? selectedSize : null,
         addons: pricing.addons,
         quantity: currentQty,
-        unitPrice: pricing.unitPrice
+        unitPrice: pricing.unitPrice,
+        image: dishImage
       });
 
       cartFeedback.textContent = "Added " + currentQty + " x " + dish.name + " to your cart.";

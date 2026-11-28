@@ -48,16 +48,42 @@
   border-color: var(--cc-terracotta);
 }
 
-/* Image placeholder panel — same fixed height on every card */
+/* Dish photo at the top of each favourite card (4:3, edge-to-edge) */
+.cc-fav-img-wrap {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  background-color: var(--cc-cream);
+  flex-shrink: 0;
+}
+
+.cc-fav-img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Fallback placeholder panel — matches the 4:3 image box */
 .cc-fav-img-placeholder {
   width: 100%;
-  height: 180px;
-  background-color: var(--cc-soft-tint);
+  aspect-ratio: 4 / 3;
+  background-color: var(--cc-cream);
+  border-bottom: 1px solid var(--cc-border);
+  padding: 1.5rem;
   display: flex;
   align-items: center;
   justify-content: center;
+  text-align: center;
   color: var(--cc-brown);
   flex-shrink: 0;
+}
+
+.cc-fav-img-placeholder-name {
+  font-family: var(--cc-font-heading);
+  color: var(--cc-brown);
+  font-size: 1.1rem;
+  font-weight: 600;
 }
 
 /* Card body */
