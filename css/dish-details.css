@@ -169,7 +169,7 @@
   font-size: 1.25rem;
 }
 
-/* Small linked cards for Recently viewed & You may also like */
+/* ---- Small linked cards for Recently viewed & You may also like ---- */
 .cc-small-card {
   display: flex;
   flex-direction: column;

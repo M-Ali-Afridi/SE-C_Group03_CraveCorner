@@ -3,6 +3,7 @@
    Reads ?id=<dish-id> from the URL, renders dish details from MENU_ITEMS,
    manages size/add-ons/quantity, updates live totals, saves to cc_cart and
    cc_recent in localStorage, and renders related dishes.
+   Now includes real dish photos with fallback to placeholder.
    ========================================================================== */
 
 (function () {

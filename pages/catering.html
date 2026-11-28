@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Catering / Party Orders | Crave Corner</title>
+
+  <!-- Google Fonts: Playfair Display (Headings) & Poppins (Body/UI) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+
+  <!-- Bootstrap 5 CSS (Official CDN) -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
+  <!-- Crave Corner Shared & Catering Styles -->
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/catering.css">
+</head>
+<body>
+  <!-- Shared Header (injected by js/layout.js) -->
+  <header id="site-header"></header>
+
+  <!-- Page Content -->
+  <main class="container py-5">
+    <div class="mb-5">
+      <h1 class="mb-2">Catering / Party Orders</h1>
+      <p class="cc-catering-subtitle mb-0">
+        Hosting a celebration, family gathering, or office event? Explore our catering packages below and request a personalized quote.
+      </p>
+    </div>
+
+    <!-- Section 1: View & Select Food Packages -->
+    <section class="mb-5" aria-labelledby="packagesHeading">
+      <div class="mb-3">
+        <h2 id="packagesHeading" class="cc-section-heading">Food Packages</h2>
+        <p class="cc-section-helper mb-0">
+          Review what each package includes and click <strong>Select Package</strong> to prefill your quote request.
+        </p>
+      </div>
+
+      <div id="packagesGrid" class="row g-4"></div>
+    </section>
+
+    <!-- Section 2: Catering Request Form -->
+    <section id="cateringFormSection" aria-labelledby="quoteFormHeading">
+      <div class="cc-card cc-catering-form-card">
+        <h2 id="quoteFormHeading" class="cc-section-heading mb-1">Request a Catering Quote</h2>
+        <p class="cc-section-helper mb-4">
+          Fill out your event details and click <strong>Get Quote</strong> to submit your request.
+        </p>
+
+        <form id="cateringForm" novalidate>
+          <div id="cateringMessage" class="cc-alert-error p-3 mb-4 d-none" role="alert" aria-live="polite"></div>
+
+          <div class="row g-3">
+            <div class="col-12 col-md-6">
+              <label for="eventType" class="form-label fw-medium">
+                Event Type <span class="cc-required-star" aria-hidden="true">*</span>
+              </label>
+              <select id="eventType" name="eventType" class="form-select cc-input" required>
+                <option value="">Select event type</option>
+                <option value="Birthday">Birthday</option>
+                <option value="Wedding">Wedding</option>
+                <option value="Corporate Event">Corporate Event</option>
+                <option value="Family Gathering">Family Gathering</option>
+                <option value="Graduation Party">Graduation Party</option>
+                <option value="Other">Other</option>
+              </select>
+            </div>
+
+            <div class="col-12 col-md-6">
+              <label for="guestCount" class="form-label fw-medium">
+                Number of Guests <span class="cc-required-star" aria-hidden="true">*</span>
+              </label>
+              <input
+                type="number"
+                id="guestCount"
+                name="guestCount"
+                class="form-control cc-input"
+                placeholder="e.g. 50"
+                min="1"
+                max="2000"
+                required
+              >
+            </div>
+
+            <div class="col-12 col-md-6">
+              <label for="eventDate" class="form-label fw-medium">
+                Event Date <span class="cc-required-star" aria-hidden="true">*</span>
+              </label>
+              <input
+                type="date"
+                id="eventDate"
+                name="eventDate"
+                class="form-control cc-input"
+                required
+              >
+            </div>
+
+            <div class="col-12 col-md-6">
+              <label for="foodPackage" class="form-label fw-medium">
+                Food Package <span class="cc-required-star" aria-hidden="true">*</span>
+              </label>
+              <select id="foodPackage" name="foodPackage" class="form-select cc-input" required>
+                <option value="">Select a food package</option>
+              </select>
+            </div>
+
+            <div class="col-12">
+              <label for="specialNotes" class="form-label fw-medium">
+                Special Requirements / Additional Notes
+              </label>
+              <textarea
+                id="specialNotes"
+                name="specialNotes"
+                class="form-control cc-input"
+                rows="3"
+                placeholder="Dietary preferences, allergies, serving setup, or delivery instructions (optional)"
+              ></textarea>
+            </div>
+          </div>
+
+          <!-- Live Estimate Preview (shown when both package and guest count are provided) -->
+          <div id="estimatePreview" class="cc-estimate-box mt-4 d-none" aria-live="polite">
+            <span class="cc-estimate-label" id="estimateBreakdown"></span>
+            <span class="cc-price cc-estimate-value" id="estimateTotal"></span>
+          </div>
+
+          <div class="mt-4">
+            <button type="submit" id="getQuoteBtn" class="btn btn-cc-primary">
+              Get Quote
+            </button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <!-- Section 3: Request Confirmation -->
+    <section
+      id="cateringConfirmation"
+      class="cc-card cc-catering-form-card d-none"
+      aria-label="Catering request confirmation"
+      aria-live="polite"
+    >
+      <div class="text-center mb-4">
+        <div class="cc-confirm-badge mb-3" aria-hidden="true">
+          <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24"
+            fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="20 6 9 17 4 12"></polyline>
+          </svg>
+        </div>
+        <h2 id="confirmationHeading" class="mb-2" tabindex="-1">Catering Request Received!</h2>
+        <div class="cc-alert-success px-3 py-2 d-inline-block">
+          <span class="cc-msg-success">
+            Your catering request has been received. Our Crave Corner team will contact you shortly with your quote.
+          </span>
+        </div>
+      </div>
+
+      <div class="cc-confirm-details mb-4">
+        <div class="cc-confirm-row">
+          <span class="cc-confirm-label">Event Type</span>
+          <span class="cc-confirm-value" id="confirmEventType"></span>
+        </div>
+        <div class="cc-confirm-row">
+          <span class="cc-confirm-label">Number of Guests</span>
+          <span class="cc-confirm-value" id="confirmGuests"></span>
+        </div>
+        <div class="cc-confirm-row">
+          <span class="cc-confirm-label">Event Date</span>
+          <span class="cc-confirm-value" id="confirmDate"></span>
+        </div>
+        <div class="cc-confirm-row">
+          <span class="cc-confirm-label">Food Package</span>
+          <span class="cc-confirm-value" id="confirmPackage"></span>
+        </div>
+        <div class="cc-confirm-row">
+          <span class="cc-confirm-label">Estimated Quote</span>
+          <span class="cc-confirm-value" id="confirmEstimate"></span>
+        </div>
+        <div class="cc-confirm-row">
+          <span class="cc-confirm-label">Special Requirements</span>
+          <span class="cc-confirm-value" id="confirmNotes"></span>
+        </div>
+      </div>
+
+      <div class="d-flex flex-wrap justify-content-center gap-2">
+        <button type="button" id="newQuoteBtn" class="btn btn-cc-primary">
+          Submit Another Request
+        </button>
+        <a href="../index.html" class="btn btn-cc-secondary">Back to Home</a>
+      </div>
+    </section>
+  </main>
+
+  <!-- Shared Footer (injected by js/layout.js) -->
+  <footer id="site-footer" class="cc-footer mt-auto"></footer>
+
+  <!-- Bootstrap 5 JS Bundle (Official CDN, includes Popper for dropdowns and navbar collapse) -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+  <!-- Shared Layout & Catering Scripts -->
+  <script src="../js/layout.js"></script>
+  <script src="../js/catering.js"></script>
+</body>
+</html>
