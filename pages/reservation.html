@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Reserve a Table | Crave Corner</title>
+
+  <!-- Google Fonts: Playfair Display (Headings) & Poppins (Body/UI) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+
+  <!-- Bootstrap 5 CSS (Official CDN) -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
+  <!-- Crave Corner Shared & Reservation Styles -->
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/reservation.css">
+</head>
+<body>
+  <!-- Shared Header (injected by js/layout.js) -->
+  <header id="site-header"></header>
+
+  <!-- Page Content -->
+  <main class="container py-5">
+    <div class="cc-reservation-wrap">
+      <div class="mb-4 text-center text-sm-start">
+        <h1 class="mb-2">Reserve a Table</h1>
+        <p class="cc-reservation-subtitle mb-0">
+          Enter your details below to check available seating times at Crave Corner.
+        </p>
+      </div>
+
+      <!-- Step 1-3: Reservation Form & Available Slots -->
+      <section id="reservation-form-section" class="cc-card cc-reservation-card" aria-label="Table reservation form">
+        <form id="reservationForm" novalidate>
+          <div id="formMessage" class="cc-alert-error p-3 mb-4 d-none" role="alert" aria-live="polite"></div>
+
+          <div class="row g-3">
+            <div class="col-12 col-md-6">
+              <label for="name" class="form-label fw-medium">
+                Name <span class="cc-required-star" aria-hidden="true">*</span>
+              </label>
+              <input
+                type="text"
+                id="name"
+                name="name"
+                class="form-control cc-input"
+                placeholder="Enter your full name"
+                autocomplete="name"
+                required
+              >
+            </div>
+
+            <div class="col-12 col-md-6">
+              <label for="phone" class="form-label fw-medium">
+                Phone <span class="cc-required-star" aria-hidden="true">*</span>
+              </label>
+              <input
+                type="tel"
+                id="phone"
+                name="phone"
+                class="form-control cc-input"
+                placeholder="0300 1234567"
+                autocomplete="tel"
+                required
+              >
+            </div>
+
+            <div class="col-12 col-md-4">
+              <label for="guests" class="form-label fw-medium">
+                Number of Guests <span class="cc-required-star" aria-hidden="true">*</span>
+              </label>
+              <input
+                type="number"
+                id="guests"
+                name="guests"
+                class="form-control cc-input"
+                placeholder="e.g. 4"
+                min="1"
+                max="12"
+                required
+              >
+            </div>
+
+            <div class="col-12 col-md-4">
+              <label for="date" class="form-label fw-medium">
+                Date <span class="cc-required-star" aria-hidden="true">*</span>
+              </label>
+              <input
+                type="date"
+                id="date"
+                name="date"
+                class="form-control cc-input"
+                required
+              >
+            </div>
+
+            <div class="col-12 col-md-4">
+              <label for="time" class="form-label fw-medium">
+                Time <span class="cc-required-star" aria-hidden="true">*</span>
+              </label>
+              <input
+                type="time"
+                id="time"
+                name="time"
+                class="form-control cc-input"
+                required
+              >
+            </div>
+          </div>
+
+          <div class="mt-4">
+            <button type="submit" id="checkAvailabilityBtn" class="btn btn-cc-primary">
+              Check Availability
+            </button>
+          </div>
+        </form>
+
+        <!-- Available Time Slots (shown after valid Check Availability) -->
+        <div id="slotsSection" class="cc-slots-section d-none" aria-live="polite">
+          <h2 class="cc-slots-heading">Available Time Slots</h2>
+          <p id="slotsSummary" class="cc-slots-helper mb-3">
+            Select one available time slot to continue your booking.
+          </p>
+
+          <div id="slotOptions" class="cc-slots-grid" role="group" aria-label="Available time slots"></div>
+
+          <!-- Book Table button (shown after a slot is selected) -->
+          <div id="bookTableWrap" class="mt-4 d-none">
+            <button type="button" id="bookTableBtn" class="btn btn-cc-primary">
+              Book Table
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Step 4: Booking Confirmation Screen -->
+      <section
+        id="confirmationSection"
+        class="cc-card cc-reservation-card d-none"
+        aria-label="Reservation confirmation"
+        aria-live="polite"
+      >
+        <div class="text-center mb-4">
+          <div class="cc-confirm-badge mb-3" aria-hidden="true">
+            <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24"
+              fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="20 6 9 17 4 12"></polyline>
+            </svg>
+          </div>
+          <h2 id="confirmationHeading" class="mb-2" tabindex="-1">Booking Confirmed!</h2>
+          <div class="cc-alert-success px-3 py-2 d-inline-block">
+            <span class="cc-msg-success">Your table reservation has been successfully confirmed.</span>
+          </div>
+        </div>
+
+        <div class="cc-confirm-details mb-4">
+          <div class="cc-confirm-row">
+            <span class="cc-confirm-label">Name</span>
+            <span class="cc-confirm-value" id="confirmName"></span>
+          </div>
+          <div class="cc-confirm-row">
+            <span class="cc-confirm-label">Guests</span>
+            <span class="cc-confirm-value" id="confirmGuests"></span>
+          </div>
+          <div class="cc-confirm-row">
+            <span class="cc-confirm-label">Date</span>
+            <span class="cc-confirm-value" id="confirmDate"></span>
+          </div>
+          <div class="cc-confirm-row">
+            <span class="cc-confirm-label">Time</span>
+            <span class="cc-confirm-value" id="confirmTime"></span>
+          </div>
+        </div>
+
+        <div class="d-flex flex-wrap justify-content-center gap-2">
+          <a href="index.html" class="btn btn-cc-primary">Back to Home</a>
+          <button type="button" id="newReservationBtn" class="btn btn-cc-secondary">
+            Make Another Reservation
+          </button>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- Shared Footer (injected by js/layout.js) -->
+  <footer id="site-footer" class="cc-footer mt-auto"></footer>
+
+  <!-- Bootstrap 5 JS Bundle (Official CDN, includes Popper for dropdowns and navbar collapse) -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+  <!-- Shared Layout & Reservation Scripts -->
+  <script src="../js/layout.js"></script>
+  <script src="../js/reservation.js"></script>
+</body>
+</html>

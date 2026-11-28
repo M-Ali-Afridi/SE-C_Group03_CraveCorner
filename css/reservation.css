@@ -1,0 +1,152 @@
+/* ==========================================================================
+   Crave Corner - Reservation Page Stylesheet (css/reservation.css)
+   Page-specific styles using only CSS variables defined in css/style.css.
+   ========================================================================== */
+
+.cc-reservation-wrap {
+  max-width: 44rem;
+  margin: 0 auto;
+}
+
+.cc-reservation-subtitle {
+  color: var(--cc-dark-text);
+  font-size: 0.98rem;
+}
+
+.cc-reservation-card {
+  padding: 1.75rem;
+}
+
+@media (min-width: 576px) {
+  .cc-reservation-card {
+    padding: 2.25rem;
+  }
+}
+
+.cc-required-star {
+  color: var(--cc-error);
+  font-weight: 600;
+}
+
+.cc-input-error,
+.form-control.cc-input.cc-input-error {
+  border-color: var(--cc-error);
+}
+
+.cc-input-error:focus,
+.form-control.cc-input.cc-input-error:focus {
+  border-color: var(--cc-error);
+  box-shadow: 0 0 0 0.2rem rgba(192, 57, 43, 0.15);
+}
+
+/* Available Time Slots */
+.cc-slots-section {
+  margin-top: 1.75rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--cc-border);
+}
+
+.cc-slots-heading {
+  font-size: 1.25rem;
+  margin-bottom: 0.35rem;
+}
+
+.cc-slots-helper {
+  font-size: 0.92rem;
+  color: var(--cc-dark-text);
+}
+
+.cc-slots-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr));
+  gap: 0.75rem;
+}
+
+.cc-slot-btn {
+  background-color: var(--cc-cream);
+  color: var(--cc-brown);
+  border: 1.5px solid var(--cc-border);
+  border-radius: 0.5rem;
+  padding: 0.7rem 1rem;
+  font-size: 0.95rem;
+  font-weight: 600;
+  text-align: center;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease, transform 0.15s ease;
+}
+
+.cc-slot-btn:hover {
+  background-color: var(--cc-soft-tint);
+  border-color: var(--cc-terracotta);
+  color: var(--cc-brown);
+}
+
+.cc-slot-btn:focus-visible {
+  outline: 2px solid var(--cc-terracotta);
+  outline-offset: 2px;
+}
+
+.cc-slot-btn.active,
+.cc-slot-btn[aria-pressed="true"] {
+  background-color: var(--cc-terracotta);
+  border-color: var(--cc-terracotta);
+  color: var(--cc-white);
+}
+
+.cc-slot-btn.active:hover,
+.cc-slot-btn[aria-pressed="true"]:hover {
+  background-color: var(--cc-brown);
+  border-color: var(--cc-brown);
+  color: var(--cc-white);
+}
+
+/* Confirmation Screen */
+.cc-confirm-badge {
+  width: 3.5rem;
+  height: 3.5rem;
+  border-radius: 999px;
+  background-color: rgba(109, 137, 99, 0.16);
+  border: 2px solid var(--cc-sage);
+  color: var(--cc-sage);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.cc-confirm-details {
+  background-color: var(--cc-cream);
+  border: 1px solid var(--cc-border);
+  border-radius: 0.65rem;
+  padding: 1.25rem;
+}
+
+.cc-confirm-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 1rem;
+  padding: 0.5rem 0;
+  border-bottom: 1px solid var(--cc-border);
+}
+
+.cc-confirm-row:last-child {
+  border-bottom: none;
+  padding-bottom: 0;
+}
+
+.cc-confirm-row:first-child {
+  padding-top: 0;
+}
+
+.cc-confirm-label {
+  font-size: 0.92rem;
+  font-weight: 500;
+  color: var(--cc-dark-text);
+}
+
+.cc-confirm-value {
+  font-size: 0.96rem;
+  font-weight: 600;
+  color: var(--cc-brown);
+  text-align: right;
+}
