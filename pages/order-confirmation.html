@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Order Confirmation | Crave Corner</title>
+
+  <!-- Google Fonts: Playfair Display (Headings) & Poppins (Body/UI) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+
+  <!-- Bootstrap 5 CSS (Official CDN, required by shared layout.js header/footer) -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
+  <!-- Crave Corner Shared & Order Confirmation Stylesheets -->
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/order-confirmation.css">
+</head>
+<body class="confirmation-page-body">
+  <!-- Shared Header (injected by ../js/layout.js) -->
+  <header id="site-header"></header>
+
+  <!-- Main Order Confirmation & Tracking Content -->
+  <main class="confirmation-main">
+    <div class="confirmation-container">
+      <!-- Back Button (top left, returns to previous page or menu.html) -->
+      <button
+        type="button"
+        id="back-btn"
+        class="btn btn-cc-secondary confirmation-btn-secondary back-btn"
+        aria-label="Go back to the previous page"
+      >
+        &larr; Back
+      </button>
+
+      <!-- Empty / Missing Order State (shown if cc_last_order is missing or corrupted) -->
+      <section id="no-order-section" class="cc-card empty-order-card d-none" aria-label="No recent order">
+        <h1 class="empty-order-heading">No recent order found.</h1>
+        <p class="empty-order-text">Place an order from our menu to view your confirmation and live tracking here.</p>
+        <a href="menu.html" id="browse-menu-btn" class="btn btn-cc-primary confirmation-btn-primary">
+          Browse Menu
+        </a>
+      </section>
+
+      <!-- Main Confirmation & Tracking Content (shown when a valid order is found) -->
+      <div id="order-content" class="order-content d-none">
+        <!-- Order Confirmation Card -->
+        <section class="cc-card confirmation-card" aria-label="Order confirmation">
+          <!-- Sage green circular check mark icon -->
+          <div class="success-icon-circle" role="img" aria-label="Order placed successfully">
+            <svg xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 24 24"
+              fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="20 6 9 17 4 12"></polyline>
+            </svg>
+          </div>
+
+          <h1 class="confirmation-heading">Your Order Has Been Placed!</h1>
+
+          <p class="confirmation-meta">
+            Order ID: <strong id="order-id-text">CC-000000</strong>
+          </p>
+          <p class="confirmation-meta">
+            <span id="estimated-time-label">Estimated Delivery</span>:
+            <strong id="estimated-time-text">--:--</strong>
+          </p>
+
+          <!-- Personalised Thank-You Message -->
+          <div class="thank-you-box">
+            <p class="thank-you-heading">Thank you for ordering from Crave Corner!</p>
+            <p id="thank-you-subtext" class="thank-you-subtext">
+              Dear Customer, we are preparing your food with care.
+            </p>
+          </div>
+
+          <!-- Order Details Box -->
+          <div class="order-details-box" aria-label="Order details">
+            <h2 class="details-heading">Order Details</h2>
+
+            <!-- Ordered Items List -->
+            <div id="order-items-list" class="order-items-list"></div>
+
+            <hr class="details-divider">
+
+            <!-- Price Breakdown -->
+            <div class="details-row">
+              <span class="details-label">Subtotal</span>
+              <span id="summary-subtotal" class="details-value">Rs. 0</span>
+            </div>
+
+            <div class="details-row">
+              <span class="details-label">Delivery Fee</span>
+              <span id="summary-delivery" class="details-value">Rs. 200</span>
+            </div>
+
+            <div class="details-row">
+              <span class="details-label">Tax (5%)</span>
+              <span id="summary-tax" class="details-value">Rs. 0</span>
+            </div>
+
+            <div id="summary-discount-row" class="details-row d-none">
+              <span class="details-label">Discount</span>
+              <span id="summary-discount" class="details-discount-value">- Rs. 0</span>
+            </div>
+
+            <div class="details-row details-total-row">
+              <span class="details-total-label">Total</span>
+              <span id="summary-total" class="details-total-value">Rs. 0</span>
+            </div>
+
+            <hr class="details-divider">
+
+            <!-- Payment & Address Summary -->
+            <div class="details-info-grid">
+              <div class="details-info-item">
+                <span class="details-info-label">Payment Method</span>
+                <span id="order-payment" class="details-info-value">Cash on Delivery</span>
+              </div>
+              <div class="details-info-item">
+                <span id="order-address-label" class="details-info-label">Delivery Address</span>
+                <span id="order-address" class="details-info-value"></span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Order Tracking Card -->
+        <section id="tracking-section" class="cc-card tracking-card" aria-label="Order tracking" tabindex="-1">
+          <h2 class="tracking-heading">Order Tracking</h2>
+
+          <!-- 4-Step Order Timeline -->
+          <ol class="tracking-timeline" aria-label="Order progress steps">
+            <li id="step-1" class="timeline-step">
+              <div class="step-circle">1</div>
+              <span id="step-label-1" class="step-label">Placed</span>
+            </li>
+            <li id="step-2" class="timeline-step">
+              <div class="step-circle">2</div>
+              <span id="step-label-2" class="step-label">Preparing</span>
+            </li>
+            <li id="step-3" class="timeline-step">
+              <div class="step-circle">3</div>
+              <span id="step-label-3" class="step-label">On the way</span>
+            </li>
+            <li id="step-4" class="timeline-step">
+              <div class="step-circle">4</div>
+              <span id="step-label-4" class="step-label">Delivered</span>
+            </li>
+          </ol>
+
+          <!-- Live Status Sentence & Remaining Time -->
+          <p id="tracking-status-text" class="tracking-status-text" aria-live="polite">
+            Your order has been placed.
+          </p>
+          <p id="tracking-time-left" class="tracking-time-left">
+            About 30 minutes left
+          </p>
+
+          <!-- Action Buttons under the Timeline -->
+          <div class="confirmation-actions">
+            <button type="button" id="track-order-btn" class="btn btn-cc-primary confirmation-btn-primary">
+              Track Your Order
+            </button>
+            <a href="../index.html" id="back-home-btn" class="btn btn-cc-secondary confirmation-btn-secondary">
+              Back to Home
+            </a>
+          </div>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <!-- Shared Footer (injected by ../js/layout.js) -->
+  <footer id="site-footer" class="cc-footer mt-auto"></footer>
+
+  <!-- Bootstrap 5 JS Bundle (Official CDN, required by shared layout.js dropdowns and navbar collapse) -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+  <!-- Shared Header/Footer Script & Order Confirmation Script -->
+  <script src="../js/layout.js"></script>
+  <script src="../js/order-confirmation.js"></script>
+</body>
+</html>

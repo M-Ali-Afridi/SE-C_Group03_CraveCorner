@@ -23,6 +23,22 @@
   margin: 0 auto;
 }
 
+/* Back Button above Cart Title */
+.back-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--cc-font-body);
+  min-height: 44px;
+  padding: 0.45rem 1.1rem;
+  margin-bottom: 1rem;
+}
+
+.back-btn:focus-visible {
+  outline: 2px solid var(--cc-terracotta);
+  outline-offset: 2px;
+}
+
 .cart-title {
   font-family: var(--cc-font-heading);
   color: var(--cc-brown);
@@ -91,19 +107,7 @@
   color: var(--cc-brown);
   font-size: 1.6rem;
   font-weight: 700;
-  margin-bottom: 0.5rem;
-}
-
-.empty-cart-subtext {
-  color: var(--cc-dark-text);
   margin-bottom: 1.5rem;
-}
-
-.empty-cart-actions {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 0.75rem;
 }
 
 /* Two-Column Desktop Grid */

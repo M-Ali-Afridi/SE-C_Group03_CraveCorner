@@ -33,8 +33,8 @@ const CART_STORAGE_KEY = "cc_cart";
 // localStorage key where the active promo code object is saved
 const PROMO_STORAGE_KEY = "cravePromo";
 
-// Delivery fee in PKR when the cart has at least one item
-const DELIVERY_FEE = 150;
+// Delivery fee in Rs. when the cart has items (Rs. 200; Pickup is free on Checkout)
+const DELIVERY_FEE = 200;
 
 // Sales tax rate (5% of subtotal)
 const TAX_RATE = 0.05;
@@ -50,6 +50,7 @@ const ERROR_DISPLAY_MS = 3000;
 
 // Page filenames assumed across the group repository (pages/ folder)
 const HOME_PAGE = "../index.html";
+// Menu page filename (also used as fallback if Back is clicked with no history)
 const MENU_PAGE = "menu.html";
 const DISH_DETAILS_PAGE = "dish-details.html";
 const DEALS_PAGE = "deals.html";
@@ -572,17 +573,23 @@ function showPromoMessage(message, isSuccess) {
   }
 }
 
+// Returns Rs. 200 delivery fee when the cart has items, or Rs. 0 when empty
+function calculateDeliveryFee(cartItems) {
+  if (cartItems && cartItems.length > 0) {
+    return DELIVERY_FEE;
+  }
+  return 0;
+}
+
 // Calculates subtotal, delivery fee, 5% tax, promo discount, and final total
 function calculateTotals(cartItems) {
   var subtotal = 0;
   for (var i = 0; i < cartItems.length; i = i + 1) {
     subtotal = subtotal + (cartItems[i].unitPrice * cartItems[i].quantity);
   }
+  subtotal = Math.round(subtotal);
 
-  var deliveryFee = 0;
-  if (cartItems.length > 0) {
-    deliveryFee = DELIVERY_FEE;
-  }
+  var deliveryFee = calculateDeliveryFee(cartItems);
 
   var taxAmount = Math.round(subtotal * TAX_RATE);
 
@@ -653,40 +660,13 @@ function goToCheckout() {
   window.location.href = CHECKOUT_PAGE;
 }
 
-/* --------------------------------------------------------------------------
-   Temporary Testing Helper
-   -------------------------------------------------------------------------- */
-
-// TEMP: remove before final merge
-// Adds two sample items in the shared cart contract format for testing before Menu is linked
-function addSampleItems() {
-  var sampleCart = [
-    {
-      lineId: "margherita-large-extra-cheese",
-      id: "classic-margherita-pizza",
-      name: "Classic Margherita Pizza",
-      unitPrice: 1200,
-      price: 1200,
-      quantity: 1,
-      image: "images/menu/classic-margherita-pizza.webp",
-      size: "Large",
-      addons: ["Extra Cheese"]
-    },
-    {
-      lineId: "french-fries-regular",
-      id: "regular-fries",
-      name: "Regular Fries",
-      unitPrice: 350,
-      price: 350,
-      quantity: 1,
-      image: "images/menu/regular-fries.webp",
-      size: "",
-      addons: []
-    }
-  ];
-
-  saveCart(sampleCart);
-  showCart();
+// Goes back to the previous page if history exists, otherwise opens menu.html
+function goBack() {
+  if (window.history.length > 1) {
+    window.history.back();
+  } else {
+    window.location.href = MENU_PAGE;
+  }
 }
 
 /* --------------------------------------------------------------------------
@@ -695,9 +675,9 @@ function addSampleItems() {
 
 // Sets up initial event listeners and renders the cart when the page loads
 function initCartPage() {
-  var sampleBtn = document.getElementById("add-sample-btn");
-  if (sampleBtn) {
-    sampleBtn.addEventListener("click", addSampleItems);
+  var backBtn = document.getElementById("back-btn");
+  if (backBtn) {
+    backBtn.addEventListener("click", goBack);
   }
 
   var applyPromoBtn = document.getElementById("apply-promo-btn");
