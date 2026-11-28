@@ -55,6 +55,9 @@ function loadCart() {
     var clean = [];
     for (var i = 0; i < items.length; i++) {
         var it = items[i];
+        if (!it || typeof it !== "object") {
+            continue;
+        }
         var unitPrice = (it.price !== undefined) ? it.price : (it.unitPrice || 0);
         var quantity  = (it.qty  !== undefined)  ? it.qty  : (it.quantity  || 1);
         clean.push({
@@ -279,10 +282,10 @@ function showError(fieldId, errorId, validId, message) {
     }
     if (errEl) {
         errEl.textContent = message;
-        errEl.style.display = "block";
+        errEl.classList.remove("d-none");
     }
     if (valEl) {
-        valEl.style.display = "none";
+        valEl.classList.add("d-none");
     }
 }
 
@@ -297,10 +300,11 @@ function clearError(fieldId, errorId, validId) {
         field.classList.add("input-valid");
     }
     if (errEl) {
-        errEl.style.display = "none";
+        errEl.textContent = "";
+        errEl.classList.add("d-none");
     }
     if (valEl) {
-        valEl.style.display = "block";
+        valEl.classList.remove("d-none");
     }
 }
 
@@ -367,7 +371,14 @@ function validateAddress() {
             field.classList.remove("input-valid");
         }
         var errEl = document.getElementById("address-error");
-        if (errEl) { errEl.style.display = "none"; }
+        if (errEl) {
+            errEl.textContent = "";
+            errEl.classList.add("d-none");
+        }
+        var valEl = document.getElementById("address-valid");
+        if (valEl) {
+            valEl.classList.add("d-none");
+        }
         return true;
     }
 
@@ -394,14 +405,24 @@ function validatePayment() {
         }
     }
     var errEl = document.getElementById("payment-error");
+    var valEl = document.getElementById("payment-valid");
     if (!checked) {
         if (errEl) {
             errEl.textContent = "Please select a payment method.";
-            errEl.style.display = "block";
+            errEl.classList.remove("d-none");
+        }
+        if (valEl) {
+            valEl.classList.add("d-none");
         }
         return false;
     }
-    if (errEl) { errEl.style.display = "none"; }
+    if (errEl) {
+        errEl.textContent = "";
+        errEl.classList.add("d-none");
+    }
+    if (valEl) {
+        valEl.classList.remove("d-none");
+    }
     return true;
 }
 
@@ -433,7 +454,12 @@ function validateAll() {
         if (a) { a.focus(); }
         return false;
     }
-    return paymentOk;
+    if (!paymentOk) {
+        var firstPay = document.getElementById("pay-cod");
+        if (firstPay) { firstPay.focus(); }
+        return false;
+    }
+    return true;
 }
 
 // Attach blur + input listeners so errors appear on first blur then update live
@@ -584,8 +610,13 @@ function loadFormValues() {
     if (addrField  && data.address) { addrField.value  = data.address; }
 
     if (data.payment) {
-        var payRadio = document.querySelector('[name="paymentMethod"][value="' + data.payment + '"]');
-        if (payRadio) { payRadio.checked = true; }
+        var payOptions = document.querySelectorAll('[name="paymentMethod"]');
+        for (var p = 0; p < payOptions.length; p++) {
+            if (payOptions[p].value === data.payment) {
+                payOptions[p].checked = true;
+                break;
+            }
+        }
     }
 
     // Restore delivery type (case-insensitive); default to Delivery if missing or blank
@@ -786,10 +817,20 @@ function initCheckoutPage() {
         });
     }
 
+    // Prevent normal HTML form submission from reloading checkout.html on submit
+    var checkoutForm = document.getElementById("checkout-form");
+    if (checkoutForm) {
+        checkoutForm.addEventListener("submit", function (event) {
+            event.preventDefault();
+            placeOrder();
+        });
+    }
+
     // Wire up Place Order buttons (desktop panel + sticky mobile bar)
     var placeBtn = document.getElementById("place-order-btn");
     if (placeBtn) {
-        placeBtn.addEventListener("click", function () {
+        placeBtn.addEventListener("click", function (event) {
+            event.preventDefault();
             placeOrder();
         });
     }
