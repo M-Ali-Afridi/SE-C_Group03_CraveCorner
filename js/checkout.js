@@ -654,6 +654,7 @@ function placeOrder() {
     var order = {
         orderId:      generateOrderId(),
         date:         new Date().toISOString(),
+        placedAt:     Date.now(),
         customer: {
             name:    nameField  ? nameField.value.trim()  : "",
             email:   emailField ? emailField.value.trim() : "",
