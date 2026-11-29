@@ -1,0 +1,210 @@
+/* ==========================================================================
+   Crave Corner - Deals & Offers Stylesheet (css/deals.css)
+   Page-specific styles using only CSS variables defined in css/style.css.
+   ========================================================================== */
+
+.cc-deals-subtitle {
+  color: var(--cc-dark-text);
+  font-size: 0.98rem;
+}
+
+/* Countdown Badge */
+.cc-countdown-box {
+  background-color: var(--cc-white);
+  border: 1px solid var(--cc-border);
+  border-radius: 0.5rem;
+  padding: 0.65rem 1.1rem;
+  color: var(--cc-brown);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-shrink: 0;
+  font-weight: 600;
+  align-self: flex-start;
+}
+
+@media (min-width: 768px) {
+  .cc-countdown-box {
+    align-self: center;
+  }
+}
+
+.cc-countdown-label {
+  font-size: 0.9rem;
+  color: var(--cc-dark-text);
+}
+
+.cc-countdown-timer {
+  font-size: 1.15rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--cc-terracotta);
+}
+
+.cc-countdown-box.expired {
+  border-color: var(--cc-error);
+  color: var(--cc-error);
+}
+
+.cc-countdown-box.expired .cc-countdown-timer {
+  color: var(--cc-error);
+}
+
+/* Category Filter Chips */
+.cc-filter-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+/* Deal Cards */
+.cc-deal-card {
+  display: flex;
+  flex-direction: column;
+  transition: border-color 0.15s ease, transform 0.15s ease;
+}
+
+.cc-deal-card:hover {
+  border-color: var(--cc-terracotta);
+  transform: translateY(-2px);
+}
+
+.cc-deal-media {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.cc-deal-img {
+  width: 5.5rem;
+  height: 5.5rem;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid var(--cc-border);
+  background-color: var(--cc-cream);
+}
+
+.cc-deal-fallback {
+  width: 5.5rem;
+  height: 5.5rem;
+  border-radius: 50%;
+  background-color: var(--cc-cream);
+  border: 2px solid var(--cc-border);
+  color: var(--cc-brown);
+  font-size: 0.85rem;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 0.5rem;
+}
+
+.cc-deal-title {
+  font-size: 1.2rem;
+  margin-bottom: 0.5rem;
+}
+
+.cc-deal-badge {
+  align-self: flex-start;
+  display: inline-block;
+  color: var(--cc-dark-text);
+  background-color: var(--cc-cream);
+  border: 1px solid var(--cc-border);
+  border-radius: 999px;
+  padding: 0.15rem 0.65rem;
+  font-size: 0.8rem;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+}
+
+.cc-deal-desc {
+  font-size: 0.92rem;
+  color: var(--cc-dark-text);
+}
+
+.cc-deal-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  border-top: 1px solid var(--cc-border);
+}
+
+.cc-deal-prices {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+.cc-deal-price-line {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+.cc-deal-price {
+  font-size: 1.15rem;
+}
+
+.cc-deal-regular-price {
+  font-size: 0.88rem;
+  color: var(--cc-dark-text);
+}
+
+.cc-deal-savings {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--cc-sage);
+}
+
+/* Empty State */
+.cc-empty-state {
+  padding: 2.5rem 1.5rem;
+  text-align: center;
+}
+
+.cc-empty-title {
+  font-family: var(--cc-font-heading);
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: var(--cc-brown);
+}
+
+.cc-empty-subtitle {
+  font-size: 0.94rem;
+  color: var(--cc-dark-text);
+}
+
+/* Toast Notification */
+.cc-toast {
+  position: fixed;
+  right: 1.5rem;
+  bottom: 1.5rem;
+  background-color: var(--cc-brown);
+  color: var(--cc-white);
+  border-left: 4px solid var(--cc-sage);
+  padding: 0.75rem 1.25rem;
+  border-radius: 0.5rem;
+  font-size: 0.92rem;
+  font-weight: 500;
+  opacity: 0;
+  transform: translateY(1rem);
+  pointer-events: none;
+  transition: opacity 0.25s ease, transform 0.25s ease;
+  z-index: 1050;
+}
+
+.cc-toast.show {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+@media (max-width: 767.98px) {
+  .cc-toast {
+    left: 1rem;
+    right: 1rem;
+    bottom: 1rem;
+    text-align: center;
+  }
+}

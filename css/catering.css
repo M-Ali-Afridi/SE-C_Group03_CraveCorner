@@ -37,7 +37,7 @@
 .cc-package-card.is-selected {
   border-color: var(--cc-terracotta);
   border-width: 2px;
-  box-shadow: 0 0 0 0.2rem rgba(198, 107, 69, 0.16);
+  box-shadow: 0 0 0 0.2rem var(--cc-soft-tint);
 }
 
 .cc-package-top {
@@ -136,7 +136,7 @@
 .form-control.cc-input.cc-input-error:focus,
 .form-select.cc-input.cc-input-error:focus {
   border-color: var(--cc-error);
-  box-shadow: 0 0 0 0.2rem rgba(192, 57, 43, 0.15);
+  box-shadow: 0 0 0 0.2rem var(--cc-soft-tint);
 }
 
 /* Live Estimated Quote Box */
@@ -166,7 +166,7 @@
   width: 3.5rem;
   height: 3.5rem;
   border-radius: 999px;
-  background-color: rgba(109, 137, 99, 0.16);
+  background-color: var(--cc-cream);
   border: 2px solid var(--cc-sage);
   color: var(--cc-sage);
   display: inline-flex;
