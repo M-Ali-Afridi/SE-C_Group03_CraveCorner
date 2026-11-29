@@ -104,6 +104,19 @@
   margin-bottom: 0.5rem;
 }
 
+.cc-deal-badge {
+  align-self: flex-start;
+  display: inline-block;
+  color: var(--cc-dark-text);
+  background-color: var(--cc-cream);
+  border: 1px solid var(--cc-border);
+  border-radius: 999px;
+  padding: 0.15rem 0.65rem;
+  font-size: 0.8rem;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+}
+
 .cc-deal-desc {
   font-size: 0.92rem;
   color: var(--cc-dark-text);
@@ -117,8 +130,32 @@
   border-top: 1px solid var(--cc-border);
 }
 
+.cc-deal-prices {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+.cc-deal-price-line {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
 .cc-deal-price {
   font-size: 1.15rem;
+}
+
+.cc-deal-regular-price {
+  font-size: 0.88rem;
+  color: var(--cc-dark-text);
+}
+
+.cc-deal-savings {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--cc-sage);
 }
 
 /* Empty State */
