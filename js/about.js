@@ -19,7 +19,8 @@ const STORY = {
   width: 800,
   height: 600,
   ctaLabel: "View Menu",
-  ctaHref: "menu.html"
+  ctaHref: "menu.html",
+  galleryCtaLabel: "View Gallery"
 };
 
 const REASONS = [
@@ -176,15 +177,33 @@ const GALLERY = [
     body.className = "cc-story-text";
     body.textContent = STORY.text;
 
+    var actions = document.createElement("div");
+    actions.className = "d-flex flex-wrap gap-2";
+
     var cta = document.createElement("a");
     cta.href = STORY.ctaHref;
     cta.className = "btn btn-cc-primary";
     cta.textContent = STORY.ctaLabel;
 
+    var galleryBtn = document.createElement("a");
+    galleryBtn.href = "#gallery-section";
+    galleryBtn.className = "btn btn-cc-secondary";
+    galleryBtn.textContent = STORY.galleryCtaLabel;
+    galleryBtn.addEventListener("click", function (event) {
+      var gallerySection = document.getElementById("gallery-section");
+      if (gallerySection) {
+        event.preventDefault();
+        gallerySection.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+    });
+
+    actions.appendChild(cta);
+    actions.appendChild(galleryBtn);
+
     textCol.appendChild(heading);
     textCol.appendChild(tagline);
     textCol.appendChild(body);
-    textCol.appendChild(cta);
+    textCol.appendChild(actions);
 
     row.appendChild(photoCol);
     row.appendChild(textCol);
