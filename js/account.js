@@ -17,25 +17,31 @@
   // so the order-details feature can be demonstrated without affecting real users.
   var DEMO_EMAIL = "demo@cravecorner.com";
 
-  // The three sample orders seeded exclusively for the demo account above
+  // The three sample orders seeded exclusively for the demo account above.
+  // Shape matches the checkout writer (orderId, items with unitPrice/quantity,
+  // subtotal/deliveryFee/tax/discount/total) so normalizeOrder handles them
+  // the same way as real checkout orders.
   var SAMPLE_ORDERS = [
     {
-      id: "#CC104",
+      orderId: "#CC104",
       status: "Delivered",
-      items: [{ name: "Chicken Burger", price: 650, qty: 1 }],
-      deliveryFee: 0
+      ownerEmail: DEMO_EMAIL,
+      items: [{ name: "Chicken Burger", unitPrice: 650, quantity: 1 }],
+      subtotal: 650, deliveryFee: 0, tax: 0, discount: 0, total: 650
     },
     {
-      id: "#CC105",
+      orderId: "#CC105",
       status: "Preparing",
-      items: [{ name: "Zinger Burger", price: 750, qty: 1 }],
-      deliveryFee: 0
+      ownerEmail: DEMO_EMAIL,
+      items: [{ name: "Zinger Burger", unitPrice: 750, quantity: 1 }],
+      subtotal: 750, deliveryFee: 0, tax: 0, discount: 0, total: 750
     },
     {
-      id: "#CC106",
+      orderId: "#CC106",
       status: "Cancelled",
-      items: [{ name: "Loaded Fries", price: 450, qty: 1 }],
-      deliveryFee: 0
+      ownerEmail: DEMO_EMAIL,
+      items: [{ name: "Loaded Fries", unitPrice: 450, quantity: 1 }],
+      subtotal: 450, deliveryFee: 0, tax: 0, discount: 0, total: 450
     }
   ];
 
@@ -88,13 +94,6 @@
     } catch (error) {
       // Ignore storage removal errors
     }
-  }
-
-  /**
-   * Normalizes the user's email for consistent per-user order storage lookup.
-   */
-  function getUserOrderKey(session) {
-    return String((session && session.email) || "").trim().toLowerCase();
   }
 
   /**
@@ -153,41 +152,105 @@
   }
 
   /**
-   * Creates a clean copy of the sample orders array.
+   * Reads the flat cc_orders array from localStorage.
+   * If the stored value is a non-array object (old per-user MAP format),
+   * converts it ONCE into a flat list by lifting each key's orders and
+   * stamping ownerEmail on them, then saves the converted list.
+   * Returns [] when nothing is stored or the data is corrupted.
    */
-  function cloneSampleOrders() {
-    return SAMPLE_ORDERS.map(function (order) {
-      return {
-        id: order.id,
-        status: order.status,
-        items: order.items.map(function (item) {
-          return {
-            name: item.name,
-            price: item.price,
-            qty: item.qty
-          };
-        }),
-        deliveryFee: order.deliveryFee
-      };
-    });
+  function loadAllOrders() {
+    var raw;
+    try {
+      raw = window.localStorage.getItem(ORDERS_KEY);
+    } catch (error) {
+      return [];
+    }
+
+    if (!raw) {
+      return [];
+    }
+
+    var parsed;
+    try {
+      parsed = JSON.parse(raw);
+    } catch (error) {
+      // Corrupted JSON — start fresh without destroying the key
+      return [];
+    }
+
+    // ---- One-time migration: old MAP → flat array -------------------------
+    if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
+      var flat = [];
+      var keys = Object.keys(parsed);
+      for (var k = 0; k < keys.length; k += 1) {
+        var ownerEmail = keys[k];
+        var bucket = parsed[ownerEmail];
+        if (!Array.isArray(bucket)) {
+          continue;
+        }
+        for (var j = 0; j < bucket.length; j += 1) {
+          var entry = bucket[j];
+          if (entry && typeof entry === "object") {
+            // Stamp ownerEmail only when not already set
+            if (!entry.ownerEmail) {
+              entry.ownerEmail = ownerEmail;
+            }
+            flat.push(entry);
+          }
+        }
+      }
+      try {
+        window.localStorage.setItem(ORDERS_KEY, JSON.stringify(flat));
+      } catch (error) {
+        // Ignore write errors; return migrated list in-memory
+      }
+      return flat;
+    }
+
+    return Array.isArray(parsed) ? parsed : [];
   }
 
   /**
-   * Sanitizes a single order object so missing or invalid fields never crash the UI.
+   * Saves the full flat orders array back to cc_orders.
+   */
+  function saveAllOrders(orders) {
+    try {
+      window.localStorage.setItem(ORDERS_KEY, JSON.stringify(orders));
+    } catch (error) {
+      // Ignore storage quota / access errors
+    }
+  }
+
+  /**
+   * Sanitizes a single order object so missing or invalid fields never crash
+   * the UI.  Accepts both shapes:
+   *   Checkout shape : orderId, items[]{name, unitPrice, quantity, size},
+   *                    subtotal, deliveryFee, tax, discount, total,
+   *                    deliveryType, placedAt, ownerEmail / userEmail
+   *   Legacy shape   : id, items[]{name, price, qty},
+   *                    deliveryFee, status
+   * All recognised fields are preserved on the returned object.
    */
   function normalizeOrder(rawOrder) {
     if (!rawOrder || typeof rawOrder !== "object") {
       return null;
     }
 
-    var orderId = typeof rawOrder.id === "string" && rawOrder.id.trim()
-      ? rawOrder.id.trim()
-      : "#CC000";
+    // id — accept orderId OR id
+    var orderId = "";
+    if (typeof rawOrder.orderId === "string" && rawOrder.orderId.trim()) {
+      orderId = rawOrder.orderId.trim();
+    } else if (typeof rawOrder.id === "string" && rawOrder.id.trim()) {
+      orderId = rawOrder.id.trim();
+    } else {
+      orderId = "#CC000";
+    }
 
     var status = typeof rawOrder.status === "string" && rawOrder.status.trim()
       ? rawOrder.status.trim()
       : "Preparing";
 
+    // items — each item may use unitPrice or price, quantity or qty, and optional size
     var cleanItems = [];
     if (Array.isArray(rawOrder.items)) {
       rawOrder.items.forEach(function (rawItem) {
@@ -197,90 +260,194 @@
         var itemName = typeof rawItem.name === "string" && rawItem.name.trim()
           ? rawItem.name.trim()
           : "Dish";
-        var itemPrice = Number(rawItem.price);
-        var itemQty = Number(rawItem.qty);
+
+        // unitPrice takes priority over price
+        var rawPrice = rawItem.unitPrice !== undefined ? rawItem.unitPrice : rawItem.price;
+        var itemPrice = Number(rawPrice);
+
+        // quantity takes priority over qty
+        var rawQty = rawItem.quantity !== undefined ? rawItem.quantity : rawItem.qty;
+        var itemQty = Number(rawQty);
+
+        var itemSize = typeof rawItem.size === "string" && rawItem.size.trim()
+          ? rawItem.size.trim()
+          : null;
 
         cleanItems.push({
           name: itemName,
           price: !isNaN(itemPrice) && itemPrice >= 0 ? itemPrice : 0,
-          qty: !isNaN(itemQty) && itemQty > 0 ? Math.floor(itemQty) : 1
+          qty: !isNaN(itemQty) && itemQty > 0 ? Math.floor(itemQty) : 1,
+          size: itemSize
         });
       });
     }
 
+    // Stored totals — use when valid numbers, otherwise null (computed later)
+    function safeNum(val) {
+      var n = Number(val);
+      return (!isNaN(n) && n >= 0) ? n : null;
+    }
+
     var fee = Number(rawOrder.deliveryFee);
+
+    // ownerEmail — accept ownerEmail or userEmail
+    var ownerEmail = "";
+    if (typeof rawOrder.ownerEmail === "string") {
+      ownerEmail = rawOrder.ownerEmail.trim().toLowerCase();
+    } else if (typeof rawOrder.userEmail === "string") {
+      ownerEmail = rawOrder.userEmail.trim().toLowerCase();
+    }
+
     return {
-      id: orderId,
-      status: status,
-      items: cleanItems,
-      deliveryFee: !isNaN(fee) && fee > 0 ? fee : 0
+      id:           orderId,
+      status:       status,
+      items:        cleanItems,
+      deliveryFee:  !isNaN(fee) && fee >= 0 ? fee : 0,
+      subtotal:     safeNum(rawOrder.subtotal),
+      tax:          safeNum(rawOrder.tax),
+      discount:     safeNum(rawOrder.discount),
+      total:        safeNum(rawOrder.total),
+      deliveryType: typeof rawOrder.deliveryType === "string" ? rawOrder.deliveryType.trim() : null,
+      placedAt:     typeof rawOrder.placedAt === "string" ? rawOrder.placedAt : null,
+      ownerEmail:   ownerEmail
     };
   }
 
   /**
-   * Loads orders for the current user from localStorage key "cc_orders".
-   * Seeds sample orders ONLY for the demo account on its first visit.
-   * All other users with no saved orders see the empty state.
-   * Recovers gracefully if stored data is missing or corrupted.
+   * Loads and returns orders belonging to the logged-in user.
+   * - Runs the MAP→flat migration via loadAllOrders() if needed.
+   * - Claims ownerless orders (ownerEmail is "" or missing) for this user.
+   * - Seeds the three sample orders for the demo account when it owns none.
+   * - Sorts newest first by placedAt; sample orders (no placedAt) stay last.
    */
   function loadOrSeedUserOrders(session) {
-    var userKey = getUserOrderKey(session);
-    var allOrders = null;
+    var userEmail = String((session && session.email) || "").trim().toLowerCase();
+    var allOrders = loadAllOrders();
+    var dirty = false; // tracks whether we need to write allOrders back
 
-    // Try to read the entire cc_orders map from localStorage
-    try {
-      var raw = window.localStorage.getItem(ORDERS_KEY);
-      if (raw) {
-        var parsed = JSON.parse(raw);
-        if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
-          allOrders = parsed;
+    // ---- Claim ownerless orders for the current user ---------------------
+    for (var i = 0; i < allOrders.length; i += 1) {
+      var o = allOrders[i];
+      if (o && typeof o === "object") {
+        var stored = String(o.ownerEmail || o.userEmail || "").trim().toLowerCase();
+        if (!stored) {
+          o.ownerEmail = userEmail;
+          dirty = true;
         }
       }
-    } catch (error) {
-      // Corrupted JSON — treat as if nothing is stored
-      allOrders = null;
     }
 
-    // Check whether this user already has an orders entry
-    var userHasEntry = allOrders &&
-      Object.prototype.hasOwnProperty.call(allOrders, userKey);
-
-    if (!userHasEntry) {
-      // Only seed sample orders for the demo account; everyone else gets the empty state
-      var isDemoAccount = userKey === DEMO_EMAIL.trim().toLowerCase();
-      if (isDemoAccount) {
-        var seeded = cloneSampleOrders();
-        var nextMap = allOrders || {};
-        nextMap[userKey] = seeded;
-        try {
-          window.localStorage.setItem(ORDERS_KEY, JSON.stringify(nextMap));
-        } catch (error) {
-          // Keep the in-memory list if the write fails
+    // ---- Demo account seeding --------------------------------------------
+    var isDemoAccount = userEmail === DEMO_EMAIL.trim().toLowerCase();
+    if (isDemoAccount) {
+      // Check whether the demo account already owns at least one order
+      var demoHasOrders = false;
+      for (var d = 0; d < allOrders.length; d += 1) {
+        var od = allOrders[d];
+        if (od && String(od.ownerEmail || "").trim().toLowerCase() === userEmail) {
+          demoHasOrders = true;
+          break;
         }
-        return seeded;
       }
-      // Not the demo account and no saved orders — show the empty state
-      return [];
+      if (!demoHasOrders) {
+        // Append sample orders; they already carry ownerEmail = DEMO_EMAIL
+        for (var s = 0; s < SAMPLE_ORDERS.length; s += 1) {
+          allOrders.push(SAMPLE_ORDERS[s]);
+        }
+        dirty = true;
+      }
     }
 
-    var userEntries = allOrders[userKey];
-    if (!Array.isArray(userEntries)) {
-      return [];
+    if (dirty) {
+      saveAllOrders(allOrders);
     }
 
-    var validOrders = [];
-    userEntries.forEach(function (entry) {
-      var clean = normalizeOrder(entry);
+    // ---- Filter to this user's orders and normalize ----------------------
+    var userOrders = [];
+    for (var u = 0; u < allOrders.length; u += 1) {
+      var raw = allOrders[u];
+      if (!raw || typeof raw !== "object") {
+        continue;
+      }
+      var ownerLower = String(raw.ownerEmail || raw.userEmail || "").trim().toLowerCase();
+      if (ownerLower !== userEmail) {
+        continue;
+      }
+      var clean = normalizeOrder(raw);
       if (clean && clean.items.length > 0) {
-        validOrders.push(clean);
+        userOrders.push(clean);
       }
+    }
+
+    // Sort: orders with placedAt descending, then sample orders (no placedAt) in their original order
+    userOrders.sort(function (a, b) {
+      if (a.placedAt && b.placedAt) {
+        return new Date(b.placedAt).getTime() - new Date(a.placedAt).getTime();
+      }
+      if (a.placedAt) { return -1; }
+      if (b.placedAt) { return 1; }
+      return 0;
     });
-    return validOrders;
+
+    return userOrders;
   }
 
   /* ------------------------------------------------------------------------
      2. Calculation & Formatting Helpers
      ------------------------------------------------------------------------ */
+
+  /**
+   * Derives the live display status of an order from the minutes elapsed
+   * since order.placedAt (ISO string).  Rules:
+   *   < 5 min                 → "Order Placed"
+   *   5 up to 15 min          → "Preparing"
+   *   15 up to 30 min         → "On the way" (Delivery) | "Ready for pickup" (Pickup)
+   *   30 min or more          → "Delivered"  (Delivery) | "Picked up"         (Pickup)
+   * Orders with no placedAt, or whose stored status is "Cancelled", keep
+   * their stored status unchanged.
+   */
+  function resolveOrderStatus(order) {
+    // Cancelled orders and orders without a timestamp keep their stored status
+    if (!order.placedAt || String(order.status || "").trim() === "Cancelled") {
+      return String(order.status || "").trim();
+    }
+
+    var placed = new Date(order.placedAt).getTime();
+    if (isNaN(placed)) {
+      return String(order.status || "").trim();
+    }
+
+    var minutesElapsed = (Date.now() - placed) / 60000;
+    var isPickup = String(order.deliveryType || "").trim().toLowerCase() === "pickup";
+
+    if (minutesElapsed < 5) {
+      return "Order Placed";
+    }
+    if (minutesElapsed < 15) {
+      return "Preparing";
+    }
+    if (minutesElapsed < 30) {
+      return isPickup ? "Ready for pickup" : "On the way";
+    }
+    return isPickup ? "Picked up" : "Delivered";
+  }
+
+  /**
+   * Returns the CSS class matching the order status badge colour.
+   * "Delivered" and "Picked up" → delivered style.
+   * "Cancelled"                 → cancelled style.
+   * Everything else             → preparing style.
+   */
+  function getStatusBadgeClass(status) {
+    var normalized = String(status || "").trim().toLowerCase();
+    if (normalized === "delivered" || normalized === "picked up") {
+      return "cc-status-badge cc-status-delivered";
+    }
+    if (normalized === "cancelled") {
+      return "cc-status-badge cc-status-cancelled";
+    }
+    return "cc-status-badge cc-status-preparing";
+  }
 
   /**
    * Formats a numeric PKR value as "Rs. 650".
@@ -294,47 +461,49 @@
   }
 
   /**
-   * Calculates subtotal, delivery fee, and grand total for an order.
+   * Returns the display totals for an order.
+   * Uses stored subtotal/deliveryFee/tax/discount/total when they are valid
+   * numbers (set by checkout); falls back to computing from items otherwise.
    */
   function calculateOrderTotals(order) {
-    var subtotal = 0;
+    // Compute from items as the baseline (used when stored values are absent)
+    var computed = 0;
     order.items.forEach(function (item) {
-      subtotal += item.price * item.qty;
+      computed += item.price * item.qty;
     });
 
-    var deliveryFee = order.deliveryFee > 0 ? order.deliveryFee : 0;
+    var subtotal  = (order.subtotal  !== null && order.subtotal  !== undefined) ? order.subtotal  : computed;
+    var fee       = (order.deliveryFee !== null && order.deliveryFee !== undefined) ? order.deliveryFee : 0;
+    var tax       = (order.tax       !== null && order.tax       !== undefined) ? order.tax       : 0;
+    var discount  = (order.discount  !== null && order.discount  !== undefined) ? order.discount  : 0;
+    // Use stored total when present, otherwise derive it
+    var total     = (order.total     !== null && order.total     !== undefined)
+      ? order.total
+      : subtotal + fee + tax - discount;
+
     return {
-      subtotal: subtotal,
-      deliveryFee: deliveryFee,
-      total: subtotal + deliveryFee
+      subtotal:    subtotal,
+      deliveryFee: fee,
+      tax:         tax,
+      discount:    discount,
+      total:       total
     };
   }
 
   /**
-   * Returns the CSS class matching the order status badge colour.
-   */
-  function getStatusBadgeClass(status) {
-    var normalized = String(status || "").trim().toLowerCase();
-    if (normalized === "delivered") {
-      return "cc-status-badge cc-status-delivered";
-    }
-    if (normalized === "cancelled") {
-      return "cc-status-badge cc-status-cancelled";
-    }
-    return "cc-status-badge cc-status-preparing";
-  }
-
-  /**
    * Builds the primary dish summary text shown on an order row.
+   * When an item has a size, shows "Name (Size)".
    */
   function getOrderDishSummary(order) {
     if (!order.items || order.items.length === 0) {
       return "Order Items";
     }
+    var first = order.items[0];
+    var firstName = first.size ? first.name + " (" + first.size + ")" : first.name;
     if (order.items.length === 1) {
-      return order.items[0].name;
+      return firstName;
     }
-    return order.items[0].name + " +" + (order.items.length - 1) + " more";
+    return firstName + " +" + (order.items.length - 1) + " more";
   }
 
   /* ------------------------------------------------------------------------
@@ -440,6 +609,8 @@
 
     orders.forEach(function (order) {
       var totals = calculateOrderTotals(order);
+      // Compute the live status from placedAt; fall back to stored status if no timestamp
+      var displayStatus = resolveOrderStatus(order);
 
       var row = document.createElement("article");
       row.className = "cc-order-row";
@@ -466,8 +637,8 @@
       priceSpan.textContent = formatPrice(totals.total);
 
       var statusSpan = document.createElement("span");
-      statusSpan.className = getStatusBadgeClass(order.status);
-      statusSpan.textContent = order.status;
+      statusSpan.className = getStatusBadgeClass(displayStatus);
+      statusSpan.textContent = displayStatus;
 
       var detailsBtn = document.createElement("button");
       detailsBtn.type = "button";
@@ -492,31 +663,41 @@
    * Populates and opens the Bootstrap modal for the selected order.
    */
   function openOrderModal(order) {
-    var modalEl = document.getElementById("orderDetailsModal");
-    var titleEl = document.getElementById("orderDetailsModalLabel");
-    var statusEl = document.getElementById("modal-order-status");
-    var itemsBodyEl = document.getElementById("modal-order-items-body");
-    var subtotalEl = document.getElementById("modal-order-subtotal");
+    var modalEl       = document.getElementById("orderDetailsModal");
+    var titleEl       = document.getElementById("orderDetailsModalLabel");
+    var statusEl      = document.getElementById("modal-order-status");
+    var itemsBodyEl   = document.getElementById("modal-order-items-body");
+    var subtotalEl    = document.getElementById("modal-order-subtotal");
     var deliveryRowEl = document.getElementById("modal-delivery-row");
-    var deliveryEl = document.getElementById("modal-order-delivery");
-    var totalEl = document.getElementById("modal-order-total");
+    var deliveryEl    = document.getElementById("modal-order-delivery");
+    var taxRowEl      = document.getElementById("modal-tax-row");
+    var taxEl         = document.getElementById("modal-order-tax");
+    var discountRowEl = document.getElementById("modal-discount-row");
+    var discountEl    = document.getElementById("modal-order-discount");
+    var totalEl       = document.getElementById("modal-order-total");
 
-    if (!modalEl || !titleEl || !statusEl || !itemsBodyEl || !subtotalEl || !deliveryRowEl || !deliveryEl || !totalEl) {
+    if (!modalEl || !titleEl || !statusEl || !itemsBodyEl || !subtotalEl ||
+        !deliveryRowEl || !deliveryEl || !taxRowEl || !taxEl ||
+        !discountRowEl || !discountEl || !totalEl) {
       return;
     }
 
-    titleEl.textContent = "Order " + order.id;
-    statusEl.className = getStatusBadgeClass(order.status);
-    statusEl.textContent = order.status;
+    // Header: title and live status badge
+    titleEl.textContent  = "Order " + order.id;
+    var displayStatus    = resolveOrderStatus(order);
+    statusEl.className   = getStatusBadgeClass(displayStatus);
+    statusEl.textContent = displayStatus;
 
+    // Items table — show "Name (Size)" when size is present
     itemsBodyEl.innerHTML = "";
     order.items.forEach(function (item) {
       var lineTotal = item.price * item.qty;
+      var displayName = item.size ? item.name + " (" + item.size + ")" : item.name;
 
       var tr = document.createElement("tr");
 
       var nameTd = document.createElement("td");
-      nameTd.textContent = item.name;
+      nameTd.textContent = displayName;
 
       var qtyTd = document.createElement("td");
       qtyTd.className = "text-center";
@@ -540,11 +721,30 @@
     var totals = calculateOrderTotals(order);
     subtotalEl.textContent = formatPrice(totals.subtotal);
 
-    if (totals.deliveryFee > 0) {
-      deliveryEl.textContent = formatPrice(totals.deliveryFee);
+    // Delivery row: show for orders that have a deliveryType; "Free" when fee is 0
+    if (order.deliveryType) {
+      deliveryEl.textContent = totals.deliveryFee > 0
+        ? formatPrice(totals.deliveryFee)
+        : "Free";
       deliveryRowEl.classList.remove("d-none");
     } else {
       deliveryRowEl.classList.add("d-none");
+    }
+
+    // Tax row: show only when tax > 0
+    if (totals.tax > 0) {
+      taxEl.textContent = formatPrice(totals.tax);
+      taxRowEl.classList.remove("d-none");
+    } else {
+      taxRowEl.classList.add("d-none");
+    }
+
+    // Discount row: show only when discount > 0, formatted as "- Rs. X"
+    if (totals.discount > 0) {
+      discountEl.textContent = "- " + formatPrice(totals.discount);
+      discountRowEl.classList.remove("d-none");
+    } else {
+      discountRowEl.classList.add("d-none");
     }
 
     totalEl.textContent = formatPrice(totals.total);
@@ -594,6 +794,12 @@
     if (logoutBtn) {
       logoutBtn.addEventListener("click", handleLogout);
     }
+
+    // Re-calculate live statuses and re-render the list every 30 seconds
+    // so badges update automatically while the page stays open.
+    setInterval(function () {
+      renderOrdersList(activeUserOrders);
+    }, 30000);
   }
 
   document.addEventListener("DOMContentLoaded", initAccountPage);
