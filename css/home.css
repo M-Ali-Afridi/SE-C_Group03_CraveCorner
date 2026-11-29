@@ -1,0 +1,352 @@
+/* ==========================================================================
+   Crave Corner - Home Page Stylesheet (css/home.css)
+   Page-specific styles only. Every class starts with .cc-home- (with
+   Bootstrap carousel indicator overrides scoped under .cc-home-hero).
+   Uses only CSS variables defined in css/style.css.
+   ========================================================================== */
+
+/* Shared section spacing and typography */
+.cc-home-section:not(:last-child) {
+  margin-bottom: 3rem;
+}
+
+.cc-home-heading {
+  font-family: var(--cc-font-heading);
+  color: var(--cc-brown);
+  font-size: 1.75rem;
+  font-weight: 700;
+  margin-bottom: 1.5rem;
+}
+
+.cc-home-card-title {
+  font-family: var(--cc-font-heading);
+  color: var(--cc-brown);
+  font-size: 1.2rem;
+  font-weight: 600;
+  margin-bottom: 0.5rem;
+}
+
+.cc-home-body {
+  font-family: var(--cc-font-body);
+  color: var(--cc-dark-text);
+  font-size: 0.95rem;
+  line-height: 1.6;
+}
+
+/* Shared 4:3 image framing and fallback placeholder */
+.cc-home-img-wrap {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  background-color: var(--cc-cream);
+  border-radius: 0.75rem;
+}
+
+.cc-home-img-wrap-flush {
+  border-radius: 0;
+  border-top-left-radius: calc(0.75rem - 1px);
+  border-top-right-radius: calc(0.75rem - 1px);
+}
+
+.cc-home-img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.cc-home-img-placeholder {
+  width: 100%;
+  height: 100%;
+  aspect-ratio: 4 / 3;
+  background-color: var(--cc-cream);
+  border: 1px solid var(--cc-border);
+  border-radius: 0.75rem;
+  padding: 1rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+
+.cc-home-img-wrap-flush .cc-home-img-placeholder {
+  border: 0;
+  border-bottom: 1px solid var(--cc-border);
+  border-radius: 0;
+  border-top-left-radius: calc(0.75rem - 1px);
+  border-top-right-radius: calc(0.75rem - 1px);
+}
+
+.cc-home-img-placeholder-name {
+  font-family: var(--cc-font-heading);
+  color: var(--cc-brown);
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+/* 1. Hero Carousel */
+.cc-home-hero-card {
+  padding: 1.5rem;
+}
+
+.cc-home-hero-text {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 11.5rem;
+}
+
+.cc-home-hero-title {
+  font-family: var(--cc-font-heading);
+  color: var(--cc-brown);
+  font-size: 1.75rem;
+  font-weight: 700;
+  margin-bottom: 0.75rem;
+}
+
+.cc-home-hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 1.25rem;
+}
+
+@media (min-width: 992px) {
+  .cc-home-hero-card {
+    padding: 2rem;
+  }
+
+  .cc-home-hero-text {
+    min-height: 15rem;
+  }
+}
+
+/* Centred carousel controls bar in normal flow */
+.cc-home-carousel-controls {
+  position: static;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  margin-top: 1.25rem;
+}
+
+.cc-home-carousel-btn {
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border-radius: 50%;
+  border: 1px solid var(--cc-border);
+  background-color: var(--cc-white);
+  color: var(--cc-brown);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.cc-home-carousel-btn:hover {
+  background-color: var(--cc-brown);
+  border-color: var(--cc-brown);
+  color: var(--cc-white);
+}
+
+.cc-home-carousel-btn:focus-visible {
+  outline: 2px solid var(--cc-terracotta);
+  outline-offset: 2px;
+}
+
+.cc-home-hero .carousel-indicators {
+  position: static;
+  margin: 0;
+  padding: 0;
+  width: auto;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.cc-home-hero .carousel-indicators [data-bs-target] {
+  width: 0.65rem;
+  height: 0.65rem;
+  border-radius: 50%;
+  border: 0;
+  padding: 0;
+  margin: 0;
+  background-color: var(--cc-brown);
+  opacity: 0.35;
+  transition: opacity 0.15s ease, transform 0.15s ease;
+}
+
+.cc-home-hero .carousel-indicators .active {
+  opacity: 1;
+  transform: scale(1.15);
+}
+
+.cc-home-hero .carousel-indicators [data-bs-target]:focus-visible {
+  outline: 2px solid var(--cc-terracotta);
+  outline-offset: 2px;
+}
+
+/* 2. Explore Category Tiles (2 cols mobile, 3 tablet, 5 desktop) */
+.cc-home-category-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.25rem;
+}
+
+@media (min-width: 576px) {
+  .cc-home-category-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 992px) {
+  .cc-home-category-grid {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+}
+
+.cc-home-category-tile {
+  display: flex;
+  flex-direction: column;
+  text-decoration: none;
+  overflow: hidden;
+  transition: transform 0.15s ease, border-color 0.15s ease;
+}
+
+.cc-home-category-tile:hover {
+  transform: translateY(-2px);
+  border-color: var(--cc-terracotta);
+}
+
+.cc-home-category-tile:focus-visible {
+  outline: 2px solid var(--cc-terracotta);
+  outline-offset: 2px;
+}
+
+.cc-home-category-body {
+  padding: 1rem;
+  text-align: center;
+}
+
+.cc-home-category-name {
+  display: block;
+  font-family: var(--cc-font-heading);
+  color: var(--cc-brown);
+  font-size: 1.2rem;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.cc-home-category-count {
+  display: block;
+  font-family: var(--cc-font-body);
+  color: var(--cc-dark-text);
+  font-size: 0.85rem;
+  opacity: 0.8;
+  margin-top: 0.2rem;
+}
+
+/* 3. Recently Viewed Cards (1 col mobile, 2 tablet, 4 desktop) */
+.cc-home-recent-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1.25rem;
+}
+
+@media (min-width: 768px) {
+  .cc-home-recent-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 992px) {
+  .cc-home-recent-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+.cc-home-recent-card {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  padding: 0.85rem;
+  height: 100%;
+  text-decoration: none;
+  transition: transform 0.15s ease, border-color 0.15s ease;
+}
+
+.cc-home-recent-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--cc-terracotta);
+}
+
+.cc-home-recent-card:focus-visible {
+  outline: 2px solid var(--cc-terracotta);
+  outline-offset: 2px;
+}
+
+.cc-home-recent-thumb-wrap {
+  width: 5.5rem;
+  flex-shrink: 0;
+}
+
+.cc-home-recent-thumb-wrap .cc-home-img-placeholder {
+  padding: 0.35rem;
+}
+
+.cc-home-recent-thumb-wrap .cc-home-img-placeholder-name {
+  font-size: 0.72rem;
+  line-height: 1.2;
+}
+
+.cc-home-recent-body {
+  min-width: 0;
+  flex: 1;
+}
+
+.cc-home-recent-title {
+  margin-bottom: 0.25rem;
+}
+
+.cc-home-recent-price {
+  font-size: 0.95rem;
+}
+
+/* 4. Deals Card */
+.cc-home-deals-card {
+  padding: 1.5rem;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1.5rem;
+}
+
+.cc-home-deals-btn {
+  flex-shrink: 0;
+}
+
+@media (min-width: 768px) {
+  .cc-home-deals-card {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+  }
+}
+
+/* 5. Action Cards */
+.cc-home-action-card {
+  padding: 1.5rem;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.cc-home-action-btn {
+  margin-top: auto;
+}

@@ -15,6 +15,10 @@
 
   <!-- Crave Corner Shared Styles -->
   <link rel="stylesheet" href="css/style.css">
+  <!-- Menu Card Styles (reused by Customer Favourites) -->
+  <link rel="stylesheet" href="css/menu.css">
+  <!-- Home page specific styles -->
+  <link rel="stylesheet" href="css/home.css">
 </head>
 <body>
   <!-- Shared Header (injected by js/layout.js) -->
@@ -22,8 +26,29 @@
 
   <!-- Page Content -->
   <main class="container py-5">
-    <h1>Crave Corner</h1>
-    <p class="mb-0">Home page coming soon</p>
+    <h1 class="visually-hidden">Crave Corner: Fresh Food, Fast</h1>
+
+    <section id="home-hero" class="cc-home-hero cc-home-section">
+      <h2 class="cc-home-heading visually-hidden">Featured dishes</h2>
+    </section>
+
+    <section id="home-explore" class="cc-home-section">
+      <h2 class="cc-home-heading">Explore Our Menu</h2>
+    </section>
+
+    <section id="home-favourites" class="cc-home-section">
+      <h2 class="cc-home-heading">Customer Favourites</h2>
+    </section>
+
+    <section id="home-recent" class="cc-home-section">
+      <h2 class="cc-home-heading">Pick Up Where You Left Off</h2>
+    </section>
+
+    <section id="home-deals" class="cc-home-section"></section>
+
+    <section id="home-actions" class="cc-home-section">
+      <h2 class="cc-home-heading visually-hidden">Reservations and catering</h2>
+    </section>
   </main>
 
   <!-- Shared Footer (injected by js/layout.js) -->
@@ -34,5 +59,9 @@
 
   <!-- Shared Header & Footer Script -->
   <script src="js/layout.js"></script>
+  <!-- Menu data (global MENU_ITEMS) -->
+  <script src="js/menu-data.js"></script>
+  <!-- Home page script -->
+  <script src="js/home.js"></script>
 </body>
 </html>

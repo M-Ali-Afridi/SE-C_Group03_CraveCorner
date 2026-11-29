@@ -356,6 +356,34 @@
     });
   }
 
+  /**
+   * Activates a category filter when a valid ?category= query parameter is present.
+   */
+  function applyCategoryFromUrl() {
+    var params = new URLSearchParams(window.location.search);
+    var cat = params.get("category");
+    if (!cat) {
+      return;
+    }
+
+    var normalized = cat.trim().toLowerCase();
+    var valid = ["burgers", "pizza", "pasta", "sides", "drinks"];
+    var match = valid.find(function (v) {
+      return v === normalized;
+    });
+    if (!match) {
+      return;
+    }
+
+    var proper = match.charAt(0).toUpperCase() + match.slice(1);
+    var btn = filterButtons.find(function (b) {
+      return b.getAttribute("data-category") === proper;
+    });
+    if (btn) {
+      activeCategory = proper;
+    }
+  }
+
   // Event delegation on #menu-results for favourite heart buttons
   resultsContainer.addEventListener("click", function (event) {
     var favButton = event.target.closest(".cc-fav-btn");
@@ -390,6 +418,7 @@
     });
   });
 
+  applyCategoryFromUrl();
   updateFilterButtons();
   renderMenu();
 })();
