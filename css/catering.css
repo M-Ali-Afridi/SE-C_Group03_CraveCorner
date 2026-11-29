@@ -1,0 +1,215 @@
+/* ==========================================================================
+   Crave Corner - Catering / Party Orders Stylesheet (css/catering.css)
+   Page-specific styles using only CSS variables defined in css/style.css.
+   ========================================================================== */
+
+.cc-catering-subtitle {
+  color: var(--cc-dark-text);
+  font-size: 0.98rem;
+  max-width: 44rem;
+}
+
+.cc-section-heading {
+  font-size: 1.45rem;
+  margin-bottom: 0.35rem;
+}
+
+.cc-section-helper {
+  font-size: 0.94rem;
+  color: var(--cc-dark-text);
+}
+
+/* Food Package Cards */
+.cc-package-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 1.4rem;
+  transition: border-color 0.15s ease, transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.cc-package-card:hover {
+  border-color: var(--cc-terracotta);
+  transform: translateY(-2px);
+}
+
+.cc-package-card.is-selected {
+  border-color: var(--cc-terracotta);
+  border-width: 2px;
+  box-shadow: 0 0 0 0.2rem var(--cc-soft-tint);
+}
+
+.cc-package-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 0.75rem;
+  margin-bottom: 0.5rem;
+}
+
+.cc-package-title {
+  font-size: 1.15rem;
+  margin-bottom: 0;
+}
+
+.cc-package-badge {
+  display: inline-block;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--cc-brown);
+  background-color: var(--cc-cream);
+  border: 1px solid var(--cc-border);
+  border-radius: 999px;
+  padding: 0.18rem 0.65rem;
+  white-space: nowrap;
+}
+
+.cc-package-card.is-selected .cc-package-badge {
+  background-color: var(--cc-terracotta);
+  border-color: var(--cc-terracotta);
+  color: var(--cc-white);
+}
+
+.cc-package-price {
+  font-size: 1.05rem;
+  margin-bottom: 0.5rem;
+}
+
+.cc-package-desc {
+  font-size: 0.9rem;
+  color: var(--cc-dark-text);
+  margin-bottom: 0.75rem;
+}
+
+.cc-package-items {
+  list-style: none;
+  padding: 0.65rem 0 0;
+  margin: 0 0 1.1rem;
+  border-top: 1px solid var(--cc-border);
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  font-size: 0.88rem;
+  color: var(--cc-dark-text);
+}
+
+.cc-package-items li::before {
+  content: "\2022";
+  color: var(--cc-terracotta);
+  font-weight: 700;
+  margin-right: 0.45rem;
+}
+
+.cc-select-pkg-btn {
+  width: 100%;
+}
+
+.cc-select-pkg-btn:focus-visible {
+  outline: 2px solid var(--cc-terracotta);
+  outline-offset: 2px;
+}
+
+/* Catering Quote Form Card */
+.cc-catering-form-card {
+  padding: 1.75rem;
+}
+
+@media (min-width: 576px) {
+  .cc-catering-form-card {
+    padding: 2.25rem;
+  }
+}
+
+.cc-required-star {
+  color: var(--cc-error);
+  font-weight: 600;
+}
+
+.cc-input-error,
+.form-control.cc-input.cc-input-error,
+.form-select.cc-input.cc-input-error {
+  border-color: var(--cc-error);
+}
+
+.cc-input-error:focus,
+.form-control.cc-input.cc-input-error:focus,
+.form-select.cc-input.cc-input-error:focus {
+  border-color: var(--cc-error);
+  box-shadow: 0 0 0 0.2rem var(--cc-soft-tint);
+}
+
+/* Live Estimated Quote Box */
+.cc-estimate-box {
+  background-color: var(--cc-cream);
+  border: 1px solid var(--cc-border);
+  border-radius: 0.5rem;
+  padding: 0.9rem 1.1rem;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.cc-estimate-label {
+  font-size: 0.92rem;
+  color: var(--cc-dark-text);
+}
+
+.cc-estimate-value {
+  font-size: 1.15rem;
+}
+
+/* Confirmation Screen */
+.cc-confirm-badge {
+  width: 3.5rem;
+  height: 3.5rem;
+  border-radius: 999px;
+  background-color: var(--cc-cream);
+  border: 2px solid var(--cc-sage);
+  color: var(--cc-sage);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.cc-confirm-details {
+  background-color: var(--cc-cream);
+  border: 1px solid var(--cc-border);
+  border-radius: 0.65rem;
+  padding: 1.25rem;
+}
+
+.cc-confirm-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 1rem;
+  padding: 0.55rem 0;
+  border-bottom: 1px solid var(--cc-border);
+}
+
+.cc-confirm-row:last-child {
+  border-bottom: none;
+  padding-bottom: 0;
+}
+
+.cc-confirm-row:first-child {
+  padding-top: 0;
+}
+
+.cc-confirm-label {
+  font-size: 0.92rem;
+  font-weight: 500;
+  color: var(--cc-dark-text);
+  flex-shrink: 0;
+}
+
+.cc-confirm-value {
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--cc-brown);
+  text-align: right;
+  word-break: break-word;
+}

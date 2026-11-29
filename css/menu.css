@@ -45,7 +45,8 @@
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  padding: 1.35rem;
+  padding: 0;
+  overflow: hidden;
   transition: border-color 0.15s ease, transform 0.15s ease;
 }
 
@@ -54,8 +55,56 @@
   transform: translateY(-2px);
 }
 
+/* Top 4:3 dish photo container and fallback placeholder */
+.cc-menu-img-wrap {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  background-color: var(--cc-cream);
+  border-top-left-radius: calc(0.75rem - 1px);
+  border-top-right-radius: calc(0.75rem - 1px);
+}
+
+.cc-menu-img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-top-left-radius: calc(0.75rem - 1px);
+  border-top-right-radius: calc(0.75rem - 1px);
+}
+
+.cc-menu-img-placeholder {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  background-color: var(--cc-cream);
+  border-bottom: 1px solid var(--cc-border);
+  border-top-left-radius: calc(0.75rem - 1px);
+  border-top-right-radius: calc(0.75rem - 1px);
+  padding: 1.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+
+.cc-menu-img-placeholder-name {
+  font-family: var(--cc-font-heading);
+  color: var(--cc-brown);
+  font-size: 1.1rem;
+  font-weight: 600;
+}
+
+/* Text body below the dish photo */
+.cc-menu-card-body {
+  padding: 1.35rem;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+}
+
 .cc-menu-card-header {
-  padding-right: 2.75rem;
+  padding-right: 0;
 }
 
 /* Favourite heart button in the top-right corner (40px+ tap target) */
@@ -63,12 +112,13 @@
   position: absolute;
   top: 0.75rem;
   right: 0.75rem;
+  z-index: 2;
   min-width: 44px;
   min-height: 44px;
   padding: 0;
-  border: none;
+  border: 1px solid var(--cc-border);
   border-radius: 999px;
-  background-color: transparent;
+  background-color: var(--cc-white);
   color: var(--cc-brown);
   display: inline-flex;
   align-items: center;
@@ -85,7 +135,7 @@
 .cc-fav-btn:hover,
 .cc-fav-btn:focus-visible {
   color: var(--cc-error);
-  background-color: var(--cc-soft-tint);
+  background-color: var(--cc-white);
 }
 
 .cc-fav-btn:hover svg,

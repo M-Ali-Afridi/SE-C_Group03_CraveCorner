@@ -62,3 +62,26 @@ const MENU_ITEMS = [
   { id: "oreo-milkshake", name: "Oreo Milkshake", category: "Drinks", price: 499 },
   { id: "cold-coffee", name: "Cold Coffee", category: "Drinks", price: 449 }
 ];
+
+/**
+ * Returns the relative .webp image URL for a dish based on its name slug.
+ * Adds "../" when the current page is inside the pages/ folder.
+ */
+function getDishImageUrl(item) {
+  if (!item || !item.name) {
+    return "";
+  }
+
+  var slug = String(item.name)
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "");
+
+  if (!slug) {
+    return "";
+  }
+
+  var inPagesFolder = window.location.pathname.replace(/\\/g, "/").indexOf("/pages/") !== -1;
+  var prefix = inPagesFolder ? "../" : "";
+  return prefix + "images/menu/" + slug + ".webp";
+}
