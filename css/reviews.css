@@ -1,0 +1,293 @@
+/* ==========================================================================
+   Crave Corner - Customer Reviews & FAQs Stylesheet (css/reviews.css)
+   Page-specific styles using only CSS variables defined in css/style.css.
+   ========================================================================== */
+
+/* Section Headings */
+.cc-reviews-section-heading,
+.cc-faq-section-heading {
+  color: var(--cc-brown);
+  font-size: 1.65rem;
+  margin-bottom: 0.65rem;
+}
+
+.cc-faq-helper {
+  color: var(--cc-dark-text);
+  font-size: 0.94rem;
+  margin-bottom: 1.35rem;
+}
+
+/* Desktop vertical divider between Reviews and FAQs columns */
+@media (min-width: 992px) {
+  .cc-reviews-column {
+    border-right: 1px solid var(--cc-border);
+  }
+}
+
+/* Average Rating Summary */
+.cc-reviews-summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.65rem;
+  padding: 0.85rem 1.1rem;
+  background-color: var(--cc-white);
+  border: 1px solid var(--cc-border);
+  border-radius: 0.75rem;
+}
+
+.cc-reviews-summary-score {
+  color: var(--cc-brown);
+  font-weight: 700;
+  font-size: 1.05rem;
+}
+
+.cc-reviews-summary-count {
+  color: var(--cc-dark-text);
+  font-size: 0.92rem;
+}
+
+/* Star Display */
+.cc-reviews-stars {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.15rem;
+  line-height: 1;
+}
+
+.cc-reviews-star-filled {
+  color: var(--cc-terracotta);
+  font-size: 1.15rem;
+}
+
+.cc-reviews-star-empty {
+  color: var(--cc-border);
+  font-size: 1.15rem;
+}
+
+/* Filter Bar */
+.cc-reviews-filter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.cc-reviews-filter-label {
+  color: var(--cc-dark-text);
+  font-size: 0.92rem;
+  font-weight: 600;
+  margin-right: 0.15rem;
+}
+
+.cc-reviews-filter-btn:focus-visible {
+  outline: 2px solid var(--cc-terracotta);
+  outline-offset: 2px;
+}
+
+/* Review Cards List */
+.cc-reviews-list {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.cc-reviews-item-card {
+  padding: 1.15rem 1.25rem;
+}
+
+.cc-reviews-item-header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.5rem;
+}
+
+.cc-reviews-item-name {
+  color: var(--cc-brown);
+  font-weight: 600;
+  font-size: 1rem;
+  margin: 0;
+}
+
+.cc-reviews-item-comment {
+  color: var(--cc-dark-text);
+  font-size: 0.95rem;
+  line-height: 1.6;
+  margin: 0;
+}
+
+.cc-reviews-empty {
+  padding: 1.5rem;
+  text-align: center;
+  color: var(--cc-dark-text);
+  background-color: var(--cc-white);
+  border: 1px solid var(--cc-border);
+  border-radius: 0.75rem;
+  margin: 0;
+}
+
+/* Write a Review Form */
+.cc-reviews-form-card {
+  padding: 1.5rem;
+}
+
+.cc-reviews-form-heading {
+  color: var(--cc-brown);
+  font-size: 1.35rem;
+  margin-bottom: 1.15rem;
+}
+
+.cc-reviews-field-group {
+  margin-bottom: 1.1rem;
+}
+
+.cc-reviews-rating-fieldset {
+  border: 0;
+  padding: 0;
+  margin-left: 0;
+  margin-right: 0;
+}
+
+.cc-reviews-label {
+  font-weight: 600;
+  font-size: 0.95rem;
+  color: var(--cc-dark-text);
+  margin-bottom: 0.4rem;
+}
+
+.cc-reviews-required {
+  color: var(--cc-error);
+  font-weight: 600;
+}
+
+.cc-reviews-input:focus-visible,
+.cc-reviews-textarea:focus-visible {
+  outline: 2px solid var(--cc-terracotta);
+  outline-offset: 2px;
+}
+
+.cc-reviews-textarea {
+  resize: vertical;
+  min-height: 6.5rem;
+}
+
+/* Interactive 5-Star Radio Picker */
+.cc-reviews-star-picker {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.cc-reviews-star-input {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  pointer-events: none;
+}
+
+.cc-reviews-star-label {
+  font-size: 1.65rem;
+  line-height: 1;
+  color: var(--cc-border);
+  cursor: pointer;
+  padding: 0.15rem 0.25rem;
+  border-radius: 0.35rem;
+  transition: color 0.15s ease, transform 0.15s ease;
+}
+
+.cc-reviews-star-label:hover {
+  transform: scale(1.1);
+}
+
+.cc-reviews-star-label.cc-reviews-star-active {
+  color: var(--cc-terracotta);
+}
+
+.cc-reviews-star-input:focus-visible + .cc-reviews-star-label {
+  outline: 2px solid var(--cc-terracotta);
+  outline-offset: 2px;
+}
+
+/* Inline Validation States */
+.cc-reviews-input-error {
+  border-color: var(--cc-error);
+}
+
+.cc-reviews-input-valid {
+  border-color: var(--cc-sage);
+}
+
+.cc-reviews-error {
+  color: var(--cc-error);
+  font-size: 0.85rem;
+  font-weight: 500;
+  margin: 0.35rem 0 0;
+}
+
+.cc-reviews-valid {
+  color: var(--cc-sage);
+  font-size: 0.85rem;
+  font-weight: 500;
+  margin: 0.35rem 0 0;
+}
+
+/* Bootstrap Accordion Restyled Under .cc-faq-accordion */
+.cc-faq-accordion {
+  --bs-accordion-color: var(--cc-dark-text);
+  --bs-accordion-bg: var(--cc-white);
+  --bs-accordion-border-color: var(--cc-border);
+  --bs-accordion-border-radius: 0.75rem;
+  --bs-accordion-inner-border-radius: 0.75rem;
+  --bs-accordion-btn-color: var(--cc-brown);
+  --bs-accordion-btn-bg: var(--cc-white);
+  --bs-accordion-active-color: var(--cc-brown);
+  --bs-accordion-active-bg: var(--cc-cream);
+  --bs-accordion-btn-focus-box-shadow: 0 0 0 0.2rem var(--cc-soft-tint);
+}
+
+.cc-faq-accordion .accordion-button {
+  font-family: var(--cc-font-body);
+  font-weight: 600;
+  font-size: 1rem;
+  padding: 1.05rem 1.25rem;
+}
+
+.cc-faq-accordion .accordion-button:focus-visible {
+  outline: 2px solid var(--cc-terracotta);
+  outline-offset: -2px;
+}
+
+.cc-faq-accordion .accordion-button::after {
+  background-image: none;
+  content: "+";
+  transform: none;
+  font-size: 1.25rem;
+  font-weight: 600;
+  line-height: 1;
+  color: var(--cc-terracotta);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: auto;
+  height: auto;
+}
+
+.cc-faq-accordion .accordion-button:not(.collapsed)::after {
+  background-image: none;
+  content: "\2212";
+  transform: none;
+  color: var(--cc-brown);
+}
+
+.cc-faq-accordion .accordion-body {
+  color: var(--cc-dark-text);
+  font-size: 0.95rem;
+  line-height: 1.65;
+  padding: 1rem 1.25rem 1.2rem;
+}
