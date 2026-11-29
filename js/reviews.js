@@ -204,9 +204,51 @@ const MESSAGES = {
     countText.className = "cc-reviews-summary-count";
     countText.textContent = "(" + String(total) + (total === 1 ? " review)" : " reviews)");
 
-    summaryEl.appendChild(starRow);
-    summaryEl.appendChild(scoreText);
-    summaryEl.appendChild(countText);
+    var leftGroup = document.createElement("div");
+    leftGroup.className = "cc-reviews-summary-left";
+    leftGroup.appendChild(starRow);
+    leftGroup.appendChild(scoreText);
+    leftGroup.appendChild(countText);
+
+    var writeBtn = document.createElement("button");
+    writeBtn.type = "button";
+    writeBtn.id = "writeReviewBtn";
+    writeBtn.className = "btn btn-cc-primary cc-reviews-write-btn";
+    writeBtn.setAttribute("aria-label", "Jump to the Write a Review form");
+    writeBtn.textContent = "Write a Review";
+
+    summaryEl.appendChild(leftGroup);
+    summaryEl.appendChild(writeBtn);
+  }
+
+  /**
+   * Attaches one delegated click listener on #reviewsSummary so it survives re-renders.
+   */
+  function initWriteReviewJump() {
+    var summaryEl = document.getElementById("reviewsSummary");
+    if (!summaryEl) {
+      return;
+    }
+
+    summaryEl.addEventListener("click", function (event) {
+      var btn = event.target.closest("#writeReviewBtn");
+      if (!btn) {
+        return;
+      }
+
+      var cardEl = document.getElementById("writeReviewCard");
+      var nameField = document.getElementById("reviewName");
+      var prefersReduced =
+        window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      var behavior = prefersReduced ? "auto" : "smooth";
+
+      if (cardEl) {
+        cardEl.scrollIntoView({ behavior: behavior, block: "start" });
+      }
+      if (nameField) {
+        nameField.focus({ preventScroll: true });
+      }
+    });
   }
 
   /**
@@ -655,6 +697,7 @@ const MESSAGES = {
   document.addEventListener("DOMContentLoaded", function () {
     userReviews = loadStoredReviews();
     renderSummary();
+    initWriteReviewJump();
     renderFilters();
     renderReviewsList();
     initFilters();

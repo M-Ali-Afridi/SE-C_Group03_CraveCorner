@@ -28,12 +28,31 @@
 .cc-reviews-summary {
   display: flex;
   flex-wrap: wrap;
+  justify-content: space-between;
   align-items: center;
   gap: 0.65rem;
   padding: 0.85rem 1.1rem;
   background-color: var(--cc-white);
   border: 1px solid var(--cc-border);
   border-radius: 0.75rem;
+}
+
+.cc-reviews-summary-left {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.65rem;
+}
+
+.cc-reviews-write-btn:focus-visible {
+  outline: 2px solid var(--cc-terracotta);
+  outline-offset: 2px;
+}
+
+@media (max-width: 575.98px) {
+  .cc-reviews-write-btn {
+    width: 100%;
+  }
 }
 
 .cc-reviews-summary-score {
@@ -132,6 +151,10 @@
 /* Write a Review Form */
 .cc-reviews-form-card {
   padding: 1.5rem;
+}
+
+.cc-reviews-write-card {
+  scroll-margin-top: 1rem;
 }
 
 .cc-reviews-form-heading {
