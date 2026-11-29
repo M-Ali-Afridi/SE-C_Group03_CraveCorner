@@ -1,0 +1,213 @@
+/* ==========================================================================
+   Crave Corner - Contact Us & Location Stylesheet (css/contact.css)
+   Page-specific styles using only CSS variables defined in css/style.css.
+   ========================================================================== */
+
+/* Cards & Headings */
+.cc-contact-card {
+  padding: 1.75rem;
+}
+
+.cc-contact-card-heading {
+  color: var(--cc-brown);
+  font-size: 1.45rem;
+  font-weight: 700;
+  margin-bottom: 1.25rem;
+}
+
+.cc-contact-section-heading {
+  color: var(--cc-brown);
+  margin-bottom: 1rem;
+}
+
+/* Get in Touch Details List */
+.cc-contact-info-list {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.cc-contact-info-row {
+  padding-bottom: 0.85rem;
+  border-bottom: 1px solid var(--cc-border);
+}
+
+.cc-contact-info-row:last-child {
+  padding-bottom: 0;
+  border-bottom: none;
+}
+
+.cc-contact-info-label {
+  display: block;
+  color: var(--cc-brown);
+  font-size: 0.85rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  margin-bottom: 0.25rem;
+}
+
+.cc-contact-info-value {
+  color: var(--cc-dark-text);
+  font-size: 0.98rem;
+  margin: 0;
+}
+
+.cc-contact-link {
+  color: var(--cc-terracotta);
+  font-weight: 500;
+  text-decoration: none;
+  border-radius: 0.25rem;
+}
+
+.cc-contact-link:hover,
+.cc-contact-link:focus-visible {
+  color: var(--cc-brown);
+  text-decoration: underline;
+}
+
+.cc-contact-link:focus-visible {
+  outline: 2px solid var(--cc-terracotta);
+  outline-offset: 2px;
+}
+
+/* Live Open / Closed Status Badge */
+.cc-contact-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.55rem 0.95rem;
+  background-color: var(--cc-cream);
+  border: 1px solid var(--cc-border);
+  border-radius: 999px;
+  font-size: 0.92rem;
+  font-weight: 600;
+  color: var(--cc-dark-text);
+}
+
+.cc-contact-status-dot {
+  width: 0.65rem;
+  height: 0.65rem;
+  border-radius: 999px;
+  flex-shrink: 0;
+}
+
+.cc-contact-status-dot-open {
+  background-color: var(--cc-sage);
+}
+
+.cc-contact-status-dot-closed {
+  background-color: var(--cc-error);
+}
+
+/* Send a Message Form */
+.cc-contact-field-group {
+  margin-bottom: 1.15rem;
+}
+
+.cc-contact-label {
+  font-weight: 600;
+  font-size: 0.95rem;
+  color: var(--cc-dark-text);
+}
+
+.cc-contact-required {
+  color: var(--cc-error);
+  font-weight: 600;
+}
+
+.cc-contact-input:focus-visible,
+.cc-contact-textarea:focus-visible,
+.cc-contact-directions-btn:focus-visible {
+  outline: 2px solid var(--cc-terracotta);
+  outline-offset: 2px;
+}
+
+.cc-contact-textarea {
+  resize: vertical;
+  min-height: 7.5rem;
+}
+
+/* Inline Validation States */
+.cc-contact-input-error {
+  border-color: var(--cc-error);
+}
+
+.cc-contact-input-valid {
+  border-color: var(--cc-sage);
+}
+
+.cc-contact-error {
+  color: var(--cc-error);
+  font-size: 0.85rem;
+  font-weight: 500;
+  margin: 0.35rem 0 0;
+}
+
+.cc-contact-valid {
+  color: var(--cc-sage);
+  font-size: 0.85rem;
+  font-weight: 500;
+  margin: 0.35rem 0 0;
+}
+
+/* Find Us Map Section */
+.cc-contact-map-section {
+  margin-top: 3rem;
+}
+
+.cc-contact-map-card {
+  padding: 1.5rem;
+}
+
+.cc-contact-map-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--cc-border);
+  border-radius: 0.75rem;
+}
+
+.cc-contact-map-bg {
+  fill: var(--cc-cream);
+}
+
+.cc-contact-map-block {
+  fill: var(--cc-white);
+  stroke: var(--cc-border);
+  stroke-width: 1.5;
+}
+
+.cc-contact-map-road {
+  stroke: var(--cc-border);
+  stroke-width: 14;
+}
+
+.cc-contact-map-pin {
+  fill: var(--cc-terracotta);
+  stroke: var(--cc-brown);
+  stroke-width: 2;
+}
+
+.cc-contact-map-pin-center {
+  fill: var(--cc-white);
+}
+
+.cc-contact-map-label {
+  fill: var(--cc-brown);
+  font-family: var(--cc-font-heading);
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+.cc-contact-map-actions {
+  margin-top: 1.25rem;
+}
+
+@media (max-width: 575.98px) {
+  .cc-contact-card,
+  .cc-contact-map-card {
+    padding: 1.25rem;
+  }
+}

@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Customer Reviews &amp; FAQs | Crave Corner</title>
+
+  <!-- Google Fonts: Playfair Display (Headings) & Poppins (Body/UI) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+
+  <!-- Bootstrap 5 CSS (Official CDN) -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
+  <!-- Crave Corner Shared & Reviews/FAQ Page Styles -->
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/reviews.css">
+</head>
+<body>
+  <!-- Shared Header (injected by js/layout.js) -->
+  <header id="site-header"></header>
+
+  <!-- Page Content -->
+  <main class="container py-5">
+    <h1 class="visually-hidden">Customer Reviews &amp; FAQs</h1>
+
+    <div class="row g-5">
+      <!-- Left Column: Customer Reviews & Write a Review -->
+      <div class="col-12 col-lg-6 cc-reviews-column">
+        <section aria-labelledby="reviewsHeading">
+          <h2 id="reviewsHeading" class="cc-reviews-section-heading">Customer Reviews</h2>
+
+          <!-- Average Rating Summary (populated by js/reviews.js) -->
+          <div id="reviewsSummary" class="cc-reviews-summary mb-3"></div>
+
+          <!-- Star Rating Filter Bar (populated by js/reviews.js) -->
+          <div
+            id="reviewFilters"
+            class="cc-reviews-filter-bar mb-4"
+            role="group"
+            aria-label="Filter reviews by rating"
+          ></div>
+
+          <!-- Reviews List (populated by js/reviews.js) -->
+          <div id="reviewsList" class="cc-reviews-list mb-4" aria-live="polite"></div>
+
+          <!-- Write a Review Form Card -->
+          <section id="writeReviewCard" class="cc-card cc-reviews-form-card cc-reviews-write-card" aria-labelledby="writeReviewHeading">
+            <h3 id="writeReviewHeading" class="cc-reviews-form-heading">Write a Review</h3>
+
+            <form id="reviewForm" novalidate>
+              <!-- Your Name -->
+              <div class="cc-reviews-field-group">
+                <label for="reviewName" class="form-label cc-reviews-label">
+                  Your Name <span class="cc-reviews-required" aria-hidden="true">*</span>
+                </label>
+                <input
+                  type="text"
+                  id="reviewName"
+                  name="reviewName"
+                  class="form-control cc-input cc-reviews-input"
+                  placeholder="e.g. Ali Raza"
+                  autocomplete="name"
+                  required
+                >
+                <p id="reviewNameError" class="cc-reviews-error d-none" role="alert" aria-live="polite"></p>
+                <p id="reviewNameValid" class="cc-reviews-valid d-none" aria-live="polite">Looks good</p>
+              </div>
+
+              <!-- Star Rating Picker -->
+              <fieldset class="cc-reviews-field-group cc-reviews-rating-fieldset">
+                <legend class="cc-reviews-label">
+                  Rating <span class="cc-reviews-required" aria-hidden="true">*</span>
+                </legend>
+                <div id="reviewRatingGroup" class="cc-reviews-star-picker">
+                  <input type="radio" id="rating1" name="rating" value="1" class="cc-reviews-star-input">
+                  <label for="rating1" class="cc-reviews-star-label" aria-label="1 star">&#9733;</label>
+
+                  <input type="radio" id="rating2" name="rating" value="2" class="cc-reviews-star-input">
+                  <label for="rating2" class="cc-reviews-star-label" aria-label="2 stars">&#9733;</label>
+
+                  <input type="radio" id="rating3" name="rating" value="3" class="cc-reviews-star-input">
+                  <label for="rating3" class="cc-reviews-star-label" aria-label="3 stars">&#9733;</label>
+
+                  <input type="radio" id="rating4" name="rating" value="4" class="cc-reviews-star-input">
+                  <label for="rating4" class="cc-reviews-star-label" aria-label="4 stars">&#9733;</label>
+
+                  <input type="radio" id="rating5" name="rating" value="5" class="cc-reviews-star-input">
+                  <label for="rating5" class="cc-reviews-star-label" aria-label="5 stars">&#9733;</label>
+                </div>
+                <p id="reviewRatingError" class="cc-reviews-error d-none" role="alert" aria-live="polite"></p>
+                <p id="reviewRatingValid" class="cc-reviews-valid d-none" aria-live="polite">Looks good</p>
+              </fieldset>
+
+              <!-- Your Comment -->
+              <div class="cc-reviews-field-group">
+                <label for="reviewComment" class="form-label cc-reviews-label">
+                  Your Comment <span class="cc-reviews-required" aria-hidden="true">*</span>
+                </label>
+                <textarea
+                  id="reviewComment"
+                  name="reviewComment"
+                  class="form-control cc-input cc-reviews-textarea"
+                  rows="4"
+                  maxlength="300"
+                  placeholder="Share your experience (at least 10 characters)"
+                  required
+                ></textarea>
+                <p id="reviewCommentError" class="cc-reviews-error d-none" role="alert" aria-live="polite"></p>
+                <p id="reviewCommentValid" class="cc-reviews-valid d-none" aria-live="polite">Looks good</p>
+              </div>
+
+              <button type="submit" class="btn btn-cc-primary">Submit Review</button>
+            </form>
+
+            <div
+              id="reviewStatus"
+              class="cc-alert-success p-3 mt-3 d-none"
+              role="status"
+              aria-live="polite"
+            ></div>
+          </section>
+        </section>
+      </div>
+
+      <!-- Right Column: FAQs -->
+      <div class="col-12 col-lg-6 cc-faq-column">
+        <section aria-labelledby="faqHeading">
+          <h2 id="faqHeading" class="cc-faq-section-heading">FAQs</h2>
+          <p class="cc-faq-helper">Click a question to expand its answer.</p>
+
+          <!-- Bootstrap Accordion (populated by js/reviews.js) -->
+          <div id="faqAccordion" class="accordion cc-faq-accordion"></div>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <!-- Shared Footer (injected by js/layout.js) -->
+  <footer id="site-footer" class="cc-footer mt-auto"></footer>
+
+  <!-- Bootstrap 5 JS Bundle (Official CDN, includes Popper for accordion, dropdowns, navbar) -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+  <!-- Shared Layout & Reviews/FAQ Scripts -->
+  <script src="../js/layout.js"></script>
+  <script src="../js/reviews.js"></script>
+</body>
+</html>
