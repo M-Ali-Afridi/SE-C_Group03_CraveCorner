@@ -311,17 +311,10 @@
 .tracking-card {
   padding: 2rem;
   text-align: center;
-  transition: border-color 0.25s ease, box-shadow 0.25s ease;
 }
 
 .tracking-card:focus {
   outline: none;
-}
-
-/* Temporary highlight shown when Track Your Order is clicked */
-.tracking-card.tracking-highlight {
-  border-color: var(--cc-terracotta);
-  box-shadow: 0 0 0 4px rgba(198, 107, 69, 0.22);
 }
 
 .tracking-heading {
@@ -486,7 +479,6 @@
     flex-direction: column;
   }
 
-  .confirmation-actions .confirmation-btn-primary,
   .confirmation-actions .confirmation-btn-secondary {
     width: 100%;
     min-height: 44px;
