@@ -101,6 +101,36 @@ function loadPromo() {
     return "";
 }
 
+// Read the active logged-in user's email from localStorage ("Remember Me") or sessionStorage.
+// Returns the email in lower case, or "" if no valid user session exists (guest checkout).
+function getLoggedInEmail() {
+    var raw = "";
+    try {
+        raw = localStorage.getItem("cc_current_user");
+    } catch (e) {
+        raw = "";
+    }
+    if (!raw) {
+        try {
+            raw = sessionStorage.getItem("cc_current_user");
+        } catch (e) {
+            raw = "";
+        }
+    }
+    if (!raw) {
+        return "";
+    }
+    try {
+        var user = JSON.parse(raw);
+        if (user && typeof user.email === "string") {
+            return user.email.trim().toLowerCase();
+        }
+    } catch (e) {
+        return "";
+    }
+    return "";
+}
+
 /* ================================================================
    FORMATTING
    ================================================================ */
@@ -700,7 +730,8 @@ function placeOrder() {
         tax:          totals.taxAmount,
         discount:     totals.discountAmount,
         total:        totals.totalAmount,
-        status:       "Order Placed"
+        status:       "Order Placed",
+        ownerEmail:   getLoggedInEmail()
     };
 
     // Save the most recent order (read on the Order Confirmation page)
