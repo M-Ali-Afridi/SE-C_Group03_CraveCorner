@@ -31,9 +31,6 @@ const MINUTE_IN_MS = 60000;
 // How often the tracking display updates automatically (every 10 seconds)
 const TRACKING_REFRESH_MS = 10000;
 
-// How long the tracking card highlight stays visible after clicking Track Your Order
-const HIGHLIGHT_DURATION_MS = 1500;
-
 // Page filenames assumed across the group repository
 const HOME_PAGE = "../index.html";
 
@@ -42,9 +39,6 @@ const MENU_PAGE = "menu.html";
 
 // Checkout page filename
 const CHECKOUT_PAGE = "checkout.html";
-
-// Keeps track of the active highlight timeout so repeated clicks reset cleanly
-var highlightTimerId = null;
 
 /* --------------------------------------------------------------------------
    Storage & Helper Functions
@@ -521,26 +515,6 @@ function goBack() {
   }
 }
 
-// Smoothly scrolls to the Order Tracking card and highlights it briefly
-function scrollToTracking() {
-  var trackingSection = document.getElementById("tracking-section");
-  if (!trackingSection) {
-    return;
-  }
-
-  trackingSection.scrollIntoView({ behavior: "smooth", block: "center" });
-  trackingSection.classList.add("tracking-highlight");
-
-  if (highlightTimerId !== null) {
-    clearTimeout(highlightTimerId);
-  }
-
-  highlightTimerId = setTimeout(function () {
-    trackingSection.classList.remove("tracking-highlight");
-    highlightTimerId = null;
-  }, HIGHLIGHT_DURATION_MS);
-}
-
 /* --------------------------------------------------------------------------
    Page Initialization
    -------------------------------------------------------------------------- */
@@ -550,11 +524,6 @@ function initOrderConfirmationPage() {
   var backBtn = document.getElementById("back-btn");
   if (backBtn) {
     backBtn.addEventListener("click", goBack);
-  }
-
-  var trackBtn = document.getElementById("track-order-btn");
-  if (trackBtn) {
-    trackBtn.addEventListener("click", scrollToTracking);
   }
 
   updateCartBadge();
