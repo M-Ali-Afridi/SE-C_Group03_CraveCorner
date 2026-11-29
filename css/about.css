@@ -1,0 +1,192 @@
+/* ==========================================================================
+   Crave Corner - About Us & Gallery Stylesheet (css/about.css)
+   Page-specific styles using only CSS variables defined in css/style.css.
+   ========================================================================== */
+
+/* Vertical rhythm between page sections */
+.cc-about-section {
+  margin-bottom: 3.5rem;
+}
+
+.cc-section-heading {
+  color: var(--cc-brown);
+  margin-bottom: 0.75rem;
+}
+
+/* Section 1: Our Story */
+.cc-story-card {
+  padding: 1.5rem;
+}
+
+.cc-story-photo {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  border-radius: 0.75rem;
+  border: 1px solid var(--cc-border);
+  display: block;
+}
+
+.cc-story-tagline {
+  color: var(--cc-terracotta);
+  font-weight: 600;
+  font-size: 1.05rem;
+  margin-bottom: 0.85rem;
+}
+
+.cc-story-text {
+  color: var(--cc-dark-text);
+  line-height: 1.7;
+  margin-bottom: 1.35rem;
+}
+
+/* Section 2: Why Choose Us? */
+.cc-reason-card {
+  height: 100%;
+  padding: 1.5rem;
+  transition: border-color 0.15s ease, transform 0.15s ease;
+}
+
+.cc-reason-card:hover {
+  border-color: var(--cc-terracotta);
+  transform: translateY(-2px);
+}
+
+.cc-reason-icon {
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 999px;
+  background-color: var(--cc-soft-tint);
+  border: 1px solid var(--cc-border);
+  color: var(--cc-terracotta);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 1rem;
+}
+
+.cc-reason-title {
+  color: var(--cc-brown);
+  font-size: 1.2rem;
+  margin-bottom: 0.55rem;
+}
+
+.cc-reason-text {
+  color: var(--cc-dark-text);
+  line-height: 1.6;
+  margin-bottom: 0;
+}
+
+/* Section 3: Our Gallery */
+.cc-gallery-note {
+  color: var(--cc-dark-text);
+  font-size: 0.95rem;
+  margin-bottom: 1.5rem;
+}
+
+.cc-gallery-tile {
+  width: 100%;
+  height: 100%;
+  padding: 0.65rem;
+  background-color: var(--cc-white);
+  border: 1px solid var(--cc-border);
+  border-radius: 0.75rem;
+  text-align: left;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  transition: border-color 0.15s ease, transform 0.15s ease;
+}
+
+.cc-gallery-tile:hover {
+  border-color: var(--cc-terracotta);
+  transform: translateY(-3px);
+}
+
+.cc-gallery-tile:focus-visible {
+  outline: 2px solid var(--cc-terracotta);
+  outline-offset: 3px;
+  border-color: var(--cc-terracotta);
+}
+
+.cc-gallery-figure {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+.cc-gallery-img {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  border-radius: 0.5rem;
+  display: block;
+}
+
+.cc-gallery-label {
+  color: var(--cc-brown);
+  font-weight: 600;
+  font-size: 0.98rem;
+  margin-top: 0.65rem;
+  text-align: center;
+}
+
+.cc-gallery-empty {
+  padding: 2.5rem 1.5rem;
+  text-align: center;
+  color: var(--cc-dark-text);
+  background-color: var(--cc-white);
+  border: 1px solid var(--cc-border);
+  border-radius: 0.75rem;
+}
+
+/* Lightbox Modal */
+.cc-modal-content {
+  background-color: var(--cc-white);
+  border: 1px solid var(--cc-border);
+  border-radius: 0.75rem;
+  color: var(--cc-dark-text);
+}
+
+.cc-modal-header {
+  border-bottom: 1px solid var(--cc-border);
+}
+
+.cc-modal-close:focus-visible {
+  outline: 2px solid var(--cc-terracotta);
+  outline-offset: 2px;
+}
+
+.cc-modal-body {
+  background-color: var(--cc-cream);
+}
+
+.cc-modal-image {
+  width: 100%;
+  max-height: 65vh;
+  object-fit: contain;
+  border-radius: 0.5rem;
+  background-color: var(--cc-white);
+}
+
+.cc-modal-caption {
+  color: var(--cc-dark-text);
+  font-size: 0.98rem;
+}
+
+.cc-modal-footer {
+  border-top: 1px solid var(--cc-border);
+}
+
+.cc-modal-counter {
+  color: var(--cc-brown);
+  font-weight: 600;
+  font-size: 0.95rem;
+}
+
+.cc-modal-nav-btn:focus-visible {
+  outline: 2px solid var(--cc-terracotta);
+  outline-offset: 2px;
+}
