@@ -231,7 +231,7 @@
           "</div>" +
         "</div>" +
         '<hr class="cc-footer-divider my-4">' +
-        '<p class="text-center cc-footer-copy mb-0">&copy; 2026 Crave Corner</p>' +
+        '<p class="text-center cc-footer-copy mb-0">&copy; 2026 Crave Corner &middot; Images on this website were generated using Canva</p>' +
       "</div>"
     );
   }
