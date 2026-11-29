@@ -193,6 +193,54 @@
   }
 
   /**
+   * Creates a same-size cream placeholder shown when a dish photo cannot be loaded.
+   */
+  function createMenuImagePlaceholder(item) {
+    var placeholder = document.createElement("div");
+    placeholder.className = "cc-menu-img-placeholder";
+    placeholder.setAttribute("role", "img");
+    placeholder.setAttribute("aria-label", "Photo of " + item.name);
+
+    var nameSpan = document.createElement("span");
+    nameSpan.className = "cc-menu-img-placeholder-name";
+    nameSpan.textContent = item.name;
+
+    placeholder.appendChild(nameSpan);
+    return placeholder;
+  }
+
+  /**
+   * Builds the top 4:3 dish photo element with lazy loading and onerror fallback.
+   */
+  function createDishImage(item) {
+    var imageUrl = typeof getDishImageUrl === "function" ? getDishImageUrl(item) : "";
+    if (!imageUrl) {
+      console.warn("Image not found: " + item.name);
+      return createMenuImagePlaceholder(item);
+    }
+
+    var wrap = document.createElement("div");
+    wrap.className = "cc-menu-img-wrap";
+
+    var img = document.createElement("img");
+    img.className = "cc-menu-img";
+    img.src = imageUrl;
+    img.alt = "Photo of " + item.name;
+    img.width = 800;
+    img.height = 600;
+    img.loading = "lazy";
+    img.decoding = "async";
+
+    img.onerror = function () {
+      console.warn("Image not found: " + imageUrl);
+      wrap.replaceWith(createMenuImagePlaceholder(item));
+    };
+
+    wrap.appendChild(img);
+    return wrap;
+  }
+
+  /**
    * Builds one Bootstrap grid column containing an <article class="cc-card"> dish card.
    */
   function createDishCard(item) {
@@ -201,6 +249,9 @@
 
     var card = document.createElement("article");
     card.className = "cc-card cc-menu-card h-100";
+
+    var cardBody = document.createElement("div");
+    cardBody.className = "cc-menu-card-body";
 
     var headerBlock = document.createElement("div");
     headerBlock.className = "cc-menu-card-header";
@@ -227,9 +278,12 @@
     footerBlock.appendChild(createPriceElement(item));
     footerBlock.appendChild(detailsLink);
 
+    cardBody.appendChild(headerBlock);
+    cardBody.appendChild(footerBlock);
+
+    card.appendChild(createDishImage(item));
     card.appendChild(createFavoriteButton(item));
-    card.appendChild(headerBlock);
-    card.appendChild(footerBlock);
+    card.appendChild(cardBody);
     col.appendChild(card);
 
     return col;
