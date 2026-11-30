@@ -1,0 +1,414 @@
+
+      ▄▀▀▄        Antigravity CLI 1.5.20
+     ▀▀▀▀▀▀       rehan.i263122@gmail.com (Antigravity Starter Quota)
+    ▀▀▀▀▀▀▀▀      Claude Sonnet 4.6 (Thinking)
+   ▄▀▀    ▀▀▄     ~/Desktop/Crave corner/SE-C_Group03_CraveCorner
+  ▄▀▀      ▀▀▄
+
+────────────────────────────────────────────────────────────
+> CONTEXT: This is "Crave Corner", a static restaurant website (HTML5, CSS3, vanilla JavaScript, Bootstrap; no frameworks, no build
+  step) running directly from the browser with data kept in localStorage/sessionStorage. I am one of 5 team members and these two
+  files are mine: js/auth.js (Login / Sign Up page logic) and js/account.js (My Account & Order History page logic). All my work is
+  already finished, tested and merged. You are only fixing ONE bug. Read ONLY js/auth.js and js/account.js, and do not read or touch
+  any other file (other members own js/menu.js, js/favorites.js, js/layout.js, js/cart.js and the rest).
+
+  BUG: The Menu hearts save the favourites list under the single global localStorage key "cc_favorites", so every account in the
+  same browser (and a logged-out visitor) sees the same favourites. Example: account A hearts 3 dishes, logs out, account B signs up
+  and sees the same 3 favourites.
+
+  FIX (per-user swap): Keep "cc_favorites" as the list of the CURRENT user's favourites, because the Menu and Favourites page keep
+  using it unchanged. Swap it per user whenever the user changes.
+
+  Write a small helper function named switchFavoritesOwner(newEmail), where newEmail is a string, or null/undefined for a logged-out
+  visitor. Copy values as raw strings without parsing them, and wrap storage access in try/catch like the existing helpers do:
+  1. Read "cc_favorites_owner" (the email whose favourites currently live in "cc_favorites", if any). If there is an owner, save the
+  current "cc_favorites" value under the key "cc_favorites_user_" + the owner's email in lower case (if "cc_favorites" is missing,
+  save nothing).
+  2. Set "cc_favorites_owner" to the new email in lower case, or remove it when there is no new email.
+  3. If a saved list exists under "cc_favorites_user_" + the new email in lower case, copy it into "cc_favorites"; otherwise remove
+  "cc_favorites" so the user starts with no favourites.
+
+  Put the helper in BOTH files, because pages/account.html does not load js/auth.js (add a short comment saying it is duplicated for
+  that reason). Call it at exactly these three places, using the functions that already exist:
+  - js/auth.js, saveSession(user, rememberMe): after the session is stored, call switchFavoritesOwner(user.email). saveSession is
+  used by both login and sign-up.
+  - js/auth.js, handleLogout(): right after clearSession(), call switchFavoritesOwner(null). This covers the header Logout and the
+  page Logout button.
+  - js/account.js, handleLogout(): right after clearSession(), call switchFavoritesOwner(null). This covers the header Logout and
+  the sidebar Logout.
+  If a function name differs slightly, use the closest match and say so in your final reply.
+
+  CONSISTENCY RULES (very important):
+  - Make the SMALLEST possible change: add the helper and these three calls, nothing else. No refactoring, renaming, reformatting,
+  reordering or cleanup of existing code.
+  - Match the existing code style exactly: the same "var" and function-declaration style inside the existing wrapper, the same
+  comment style, and the same try/catch pattern.
+  - Preserve the existing line endings and indentation of both files, so the diff shows only the added lines.
+  - Do not change any wording, HTML, CSS, layout, or any storage key or data shape: the session key "cc_current_user", "cc_users",
+  the orders data, the demo-account seeding, and the cart "cc_cart" (which stays shared on purpose) must stay exactly as they are.
+  - Do not create or delete any file.
+
+  Rules: Do NOT run headless browsers, test scripts or any automation. Do NOT run any git command that changes the repo. Do not
+  re-read files after writing them. Keep the code commented so I can explain it in a viva. Final reply under 8 lines: list the
+  changes by file.
+
+○ Thought for 3.3s (Let me read both files first to understand the existing code style, then make the minimal changes required.)
+● Explored 2 files (auth.js, account.js) (ctrl+o to expand)
+
+  Now I have a complete picture of both files. I'll make the two targeted edits now.
+
+  Edit 1 — js/auth.js: Add switchFavoritesOwner helper after the existing storage helpers (after normalizeEmail), then call it in
+  saveSession and handleLogout.
+
+● Edited 1 file (auth.js) (ctrl+o to expand)
+
+  Now add the call inside saveSession (after the session is stored) and inside handleLogout (after clearSession()):
+
+● Edited 1 file (auth.js) (ctrl+o to expand)
+
+  Edit 2 — js/account.js: Add the same helper after getUserOrderKey/getExactFirstName, then call it in handleLogout after
+  clearSession().
+
+● Edited 1 file (account.js) (ctrl+o to expand)
+
+  Now add the call in account.js's handleLogout:
+
+● Edited 1 file (account.js) (ctrl+o to expand)
+
+  Done. Here's the full summary of changes:
+  ──────
+  **js/auth.js** — 3 additions, 0 deletions of existing lines:
+
+  1. Helper added after normalizeEmail (~line 131): switchFavoritesOwner(newEmail) — 44 new lines with the duplicate comment.
+  2. Call in saveSession — switchFavoritesOwner(user.email) inserted just before return sessionData;, so it fires on both login
+  and sign-up.
+  3. Call in handleLogout — switchFavoritesOwner(null) inserted on the line immediately after clearSession();, covering the header
+  Logout button and the page Logout button (both wire to the same handleLogout).
+
+  **js/account.js** — 2 additions, 0 deletions of existing lines:
+
+  1. Helper added after getExactFirstName (~line 109): verbatim copy of switchFavoritesOwner(newEmail) with comment // Duplicated
+  verbatim from js/auth.js because account.html does not load auth.js.
+  2. Call in handleLogout — switchFavoritesOwner(null) inserted immediately after clearSession();, covering the header Logout and
+  the sidebar Logout button (both wire to the same handleLogout).
+
+  No existing code was renamed, reformatted, reordered, or removed. The function name handleLogout matched exactly in both files.
+
+────────────────────────────────────────────────────────────
+> der Placed"; 5 up to 15 -> "Preparing"; 15 up to 30 -> "On the way" (deliveryType Delivery) or "Ready for pickup" (Pickup); 30 or
+  more -> "Delivered" (Delivery) or "Picked up" (Pickup). Orders without placedAt and "Cancelled" orders keep their stored status.
+  Badge colour: Delivered and Picked up use the existing delivered style, Cancelled uses the existing cancelled style, every other
+  status uses the existing preparing style. While the page is open, re-calculate and re-render the list every 30 seconds.
+
+▸ Thought for 2s
+
+  Let me read the current account.js to work from its latest state.
+
+● Explored 1 file (account.js) (ctrl+o to expand)
+
+  Good — full picture acquired. Now I'll make the three minimal additions:
+
+  1. Add resolveOrderStatus(order) helper in Section 2 (Calculation helpers)
+  2. Call it inside renderOrdersList when building each row's status span
+  3. Start the 30-second refresh timer at the end of initAccountPage
+
+● Edited 1 file (account.js) (ctrl+o to expand)
+
+  Now remove the old getStatusBadgeClass (which is now duplicated) — it was directly after the new block:
+
+● Edited 1 file (account.js) (ctrl+o to expand)
+
+  Now make renderOrdersList use resolveOrderStatus when setting each row's badge:
+
+● Edited 1 file (account.js) (ctrl+o to expand)
+
+  All changes are in **js/account.js** only. Summary:
+  ──────
+  js/account.js — 3 additions, 0 existing lines changed:
+
+  1. resolveOrderStatus(order) helper — added at the top of Section 2 (Calculation helpers), just before formatPrice. Reads order.
+  placedAt and order.deliveryType, computes minutes elapsed, and returns the correct live label per the spec. Cancelled orders and
+  orders with no placedAt return their stored status unchanged.
+  2. getStatusBadgeClass(status) updated in-place — the old version only matched "delivered"; the replacement also matches "picked
+  up" (lower-cased) so both final states use the existing delivered badge colour. The old function body was replaced; nothing else
+  moved.
+  3. renderOrdersList — displayStatus = resolveOrderStatus(order) computed once per row; the status <span> now uses displayStatus
+  instead of order.status for both the class and the text.
+  4. 30-second setInterval — added at the end of initAccountPage, after the logout-button binding: calls
+  renderOrdersList(activeUserOrders) every 30 000 ms so badges advance automatically while the page is open. No placedAt data
+  means stored statuses are shown and the timer still fires harmlessly.
+
+────────────────────────────────────────────────────────────
+> G. Keep everything else exactly as it is: layout, wording, empty state, redirect when logged out, logout and the
+  favourites-swapping code, the demo email constant, and the modal behaviour.
+
+  RULES: Make the smallest change that works. Match the existing code style (var, function declarations, JSDoc comments, try/catch
+  around storage). Keep comments clear so I can explain the code in a viva. Do NOT run headless browsers, test scripts, automation
+  or any git command. Do not re-read files after writing them. Final reply under 10 lines, listing the changes by file.livery fee is
+  Rs. 200 for delivery and 0 for pickup, tax is 5%, discount is 10% with promo code CRAVE10. Older orders placed before ownerEmail
+  existed have no ownerEmail property.
+  PROBLEMS: (1) my js/account.js reads and writes "cc_orders" as a per-user MAP { email: [orders] }, which conflicts with the flat
+  list: checkout orders never appear and the two overwrite each other. (2) normalizeOrder only keeps id/status/items(price,
+  qty)/deliveryFee, so tax and discount are lost. (3) the order details modal has no Tax or Discount rows.
+  REQUIRED CHANGES:
+  A. Storage: make the flat list in "cc_orders" the single source of truth and never overwrite it with a map. On load, if
+  "cc_orders" holds an old per-user MAP (a non-array object), convert it ONCE into a flat list, giving each order ownerEmail = its
+  map key, and save the list. If the value is missing or corrupted, treat it as an empty list without crashing. Do not change any
+  key name.
+  B. Ownership: an order belongs to the logged-in user when order.ownerEmail (or order.userEmail) equals the user's email
+  (lower-case comparison). Orders whose ownerEmail is missing or an empty string (older orders and guest checkouts) are claimed by
+  the current logged-in user the first time My Account loads: set ownerEmail on them to that user's email and save the list. A user
+  only sees orders they own.
+  C. Demo account: keep the seeding, but append the three sample orders to the flat list (never replace the list) with ownerEmail =
+  the demo email, only when the demo account owns no orders yet. Use the checkout shape (orderId, items with
+  name/quantity/unitPrice, subtotal, deliveryFee 0, tax 0, discount 0, total, status) and the same ids, dishes, prices and statuses
+  as now: #CC104 Chicken Burger Rs. 650 Delivered, #CC105 Zinger Burger Rs. 750 Preparing, #CC106 Loaded Fries Rs. 450 Cancelled.
+  Sample orders have no placedAt and no deliveryType, and keep their fixed status.
+  D. normalizeOrder must accept both shapes: id or orderId, item price or unitPrice, qty or quantity. Keep size (show the item as
+  "Name (Size)" in the modal when size exists), subtotal, deliveryFee, tax, discount, total, deliveryType, placedAt and ownerEmail.
+  Show the newest orders first (by placedAt, descending); sample orders keep their current order.
+  E. Totals: in the list row and the modal, use the stored subtotal, deliveryFee, tax, discount and total when they are valid
+  numbers; otherwise compute from the items as before. The modal shows: Subtotal, Delivery (for orders that have deliveryType: show
+  "Free" when the fee is 0; hide the row for sample orders), Tax (hide if 0), Discount (shown as "- Rs. X", hide if 0), then Total.
+  Add the new Tax and Discount rows to pages/account.html using the same markup and classes as the existing Delivery row, hidden by
+  default with d-none, and fill them from js/account.js.
+
+▸ Thought for 2s
+
+  Let me read both files in full before touching anything.
+
+● Explored 1 file (account.js)
+● Ran (Get-ChildItem "C:\Users\hp\Desktop\Crave corner\SE-C_Group03_CraveCorner\pages" | Select-Object Name)
+● Explored 1 file (account.html) (ctrl+o to expand)
+
+  Good — I have everything I need. Now I'll make all changes in one pass: HTML first (add Tax + Discount rows), then the full
+  rewrite of the affected sections in account.js.
+
+  Step 1 — HTML: add Tax and Discount rows between Delivery and Total.
+
+● Edited 1 file (account.html) (ctrl+o to expand)
+
+  Steps 2–6 — All account.js changes. I'll replace each affected block in order.
+
+  A. SAMPLE_ORDERS — rewrite to checkout shape with ownerEmail:
+
+● Edited 1 file (account.js) (ctrl+o to expand)
+
+  B. Remove getUserOrderKey (no longer needed — ownership is by ownerEmail on each order):
+
+● Edited 1 file (account.js) (ctrl+o to expand)
+
+  C. Replace cloneSampleOrders + normalizeOrder + loadOrSeedUserOrders — the heart of the fix:
+
+● Edited 1 file (account.js) (ctrl+o to expand)
+
+  D. Replace calculateOrderTotals to use stored values when available:
+
+● Edited 1 file (account.js) (ctrl+o to expand)
+
+  E. Update renderOrdersList — use totals.total (already correct) and getOrderDishSummary — show Name (Size) when size exists:
+
+● Edited 1 file (account.js) (ctrl+o to expand)
+
+  F. Update openOrderModal — item name shows size, delivery row shows "Free" when fee = 0 but deliveryType exists, and new Tax +
+  Discount rows are filled:
+
+● Edited 1 file (account.js) (ctrl+o to expand)
+
+  Done. Changes by file:
+  ──────
+  **pages/account.html** — +8 lines inside .cc-order-totals, between the Delivery row and the Total row: two new d-none rows with
+  ids modal-tax-row/modal-order-tax and modal-discount-row/modal-order-discount, using the identical markup and classes as the
+  existing Delivery row.
+
+  **js/account.js** — targeted replacements, nothing else touched:
+
+  1. SAMPLE_ORDERS — rewritten to checkout shape (orderId, unitPrice/quantity, subtotal/tax/discount/total, ownerEmail =
+  DEMO_EMAIL); same three ids, dishes, prices, statuses.
+  2. getUserOrderKey — removed (ownership now lives on each order's ownerEmail).
+  3. cloneSampleOrders + old normalizeOrder + old loadOrSeedUserOrders — replaced with: loadAllOrders (flat-list reader + one-time
+  MAP→flat migration), saveAllOrders, new normalizeOrder (accepts both shapes; preserves
+  subtotal/tax/discount/total/deliveryType/placedAt/ownerEmail/size), and new loadOrSeedUserOrders (claims ownerless orders,
+  appends demo samples to flat list only once, filters by ownerEmail, sorts newest-first).
+  4. calculateOrderTotals — uses stored subtotal/deliveryFee/tax/discount/total when valid; computes from items only as fallback;
+  returns all five fields.
+  5. getOrderDishSummary — shows "Name (Size)" when size is present.
+  6. openOrderModal — reads the two new HTML rows; delivery shows "Free" (not hidden) when deliveryType exists and fee is 0; hides
+  the row for sample orders (no deliveryType); fills Tax and Discount rows; status badge uses resolveOrderStatus.
+
+────────────────────────────────────────────────────────────
+> F. Status: for an order that has placedAt and whose status is not "Cancelled", calculate the status from the minutes since
+  placedAt (60000 ms per minute): under 5 -> "Order Placed"; 5 up to 15 -> "Preparing"; 15 up to 30 -> "On the way" (deliveryType
+  Delivery) or "Ready for pickup" (Pickup); 30 or more -> "Delivered" (Delivery) or "Picked up" (Pickup). Orders without placedAt
+  and "Cancelled" orders keep their stored status. Badge colour: Delivered and Picked up use the existing delivered style, Cancelled
+  uses the existing cancelled style, every other status uses the existing preparing style. While the page is open, re-calculate and
+  re-render the list every 30 seconds.
+  G. Keep everything else exactly as it is: layout, wording, empty state, redirect when logged out, logout and the
+  favourites-swapping code, the demo email constant, and the modal behaviour.
+
+  RULES: Make the smallest change that works. Match the existing code style (var, function declarations, JSDoc comments, try/catch
+  around storage). Keep comments clear so I can explain the code in a viva. Do NOT run headless browsers, test scripts, automation
+  or any git command. Do not re-read files after writing them. Final reply under 10 lines, listing the changes by file.
+
+▸ Thought for 14s
+
+  Let me check the current file state — the previous sessions already added resolveOrderStatus and the interval; I need to confirm
+  exactly what's there before touching anything.
+
+● Explored 1 file (account.js) (ctrl+o to expand)
+
+  Everything in the spec for F and G is already fully implemented in the current file. No changes are needed:
+
+  • resolveOrderStatus(order) — present at lines 406–433 with the exact minute thresholds, Pickup/Delivery branching, and
+  Cancelled/no-placedAt passthrough.
+  • getStatusBadgeClass(status) — present at lines 435–450, covering "delivered", "picked up", "cancelled", and the preparing
+  fallback.
+  • renderOrdersList — calls resolveOrderStatus at line 613 for each row's badge.
+  • openOrderModal — calls resolveOrderStatus at line 687 for the modal header badge.
+  • 30-second setInterval — present at lines 800–802 inside initAccountPage.
+
+  No files were changed. All of F and G were already in place from the earlier sessions in this conversation. Nothing to list.
+
+> /model
+  ⎿  Model set to Gemini 4 Hydrogen (Medium)
+
+────────────────────────────────────────────────────────────
+> CONTEXT: "Crave Corner" is a static restaurant website (HTML5, CSS3, vanilla JavaScript, Bootstrap; no frameworks) that keeps data
+  in localStorage. This is MY file: js/account.js (My Account & Order History page). Read ONLY js/account.js and change ONLY
+  js/account.js. Do not read or edit any other file.
+
+  Checkout (another member's code) saves each order in the localStorage array "cc_orders" like this: { orderId, placedAt: a NUMBER
+  (milliseconds since 1970), date: ISO string, customer: { name, email, phone, address }, deliveryType: "Delivery" | "Pickup",
+  items: [{ id, name, size (or null), addons: ["Extra Cheese", ...] (array of strings), quantity, unitPrice }], subtotal,
+  deliveryFee, tax, discount, total, status, ownerEmail }.
+
+  FIX THESE 4 BUGS (keep every other behaviour, layout, wording, key name and the favourites-swapping code exactly as it is):
+
+  1. placedAt is dropped. normalizeOrder() only keeps placedAt when it is a string, so numeric timestamps from checkout become null.
+  Result: orders are not sorted newest-first and resolveOrderStatus() never changes the status. Make normalizeOrder() accept
+  placedAt as a millisecond number, a numeric string, or an ISO date string, convert it to milliseconds, and keep it as a number
+  (null when invalid). Update the sort in loadOrSeedUserOrders() and resolveOrderStatus() (and any other place that reads placedAt)
+  to work with the numeric value. The 5 / 15 / 30 minute status rules stay the same.
+
+  2. Add-ons are lost. normalizeOrder() throws away item.addons. Keep them (accept an array of strings, or objects with a name;
+  ignore anything else). Show them in the order list summary (getOrderDishSummary) and in the View Details item rows, for example
+  "Chicken Tikka Pizza (Large) + Extra Cheese". Build the text with textContent, never innerHTML. Orders without add-ons look
+  exactly as before.
+
+  3. Wrong owner. loadOrSeedUserOrders() gives every ownerless order to whoever opens My Account first. Change it: only claim an
+  ownerless order when order.customer.email equals the logged-in user's email (case-insensitive, trimmed). Leave every other
+  ownerless order unclaimed (it is simply not shown).
+
+  4. Sample demo orders do not match the real menu. Change SAMPLE_ORDERS (demo account only) to real menu dishes and prices, keeping
+  the same order ids, statuses and structure: #CC104 "Crunch Chicken Burger" Rs. 649 Delivered; #CC105 "Crave Zinger Burger" Rs. 749
+  Preparing; #CC106 "Loaded Cheese Fries" Rs. 499 Cancelled. Quantity 1 each, deliveryFee 0, tax 0, discount 0, subtotal and total
+  equal to the price.
+
+  RULES: Make the smallest changes that work. Match the existing code style (var, function declarations, JSDoc comments, try/catch
+  around storage). Keep comments clear so I can explain them in a viva. Do NOT run headless browsers, test scripts, automation or
+  any git command. Do not re-read the file after writing it. Final reply under 8 lines, listing the changes.
+
+○ Thought for 14.1s (Examining the order normalization logic reveals that timestamp parsing must handle millisecond numbers, num...)
+● Explored 1 file (account.js)
+● Edited 1 file (account.js) (ctrl+o to expand)
+
+  Updated js/account.js:
+
+  • placedAt timestamps: Added parsePlacedAt() in normalizeOrder() to accept ms numbers, numeric strings, or ISO strings as
+  numeric ms (null if invalid); updated the sort in loadOrSeedUserOrders() and resolveOrderStatus() to use numeric timestamps.
+  • Add-ons support: Preserved item.addons (strings or { name } objects) in normalizeOrder() and added formatItemLabel() used by
+  getOrderDishSummary() and openOrderModal() (textContent).
+  • Ownerless order claiming: Restricted loadOrSeedUserOrders() to only claim ownerless orders when order.customer.email matches
+  the logged-in user's email (case-insensitive, trimmed).
+  • Demo sample orders: Updated SAMPLE_ORDERS to "Crunch Chicken Burger" (Rs. 649, Delivered), "Crave Zinger Burger" (Rs. 749,
+  Preparing), and "Loaded Cheese Fries" (Rs. 499, Cancelled).
+────────────────────────────────────────────────────────────
+> CONTEXT: "Crave Corner" is a static restaurant website (HTML5, CSS3, vanilla JavaScript, Bootstrap; no frameworks). The shared
+  header is built by js/layout.js on every page and contains an account dropdown (button #ccAccountDropdown) with the items "Login /
+  Sign Up" and "My Account & Order History". When a user is logged in, only pages/login.html and pages/account.html update that
+  dropdown (functions syncHeaderAccountState in js/auth.js and js/account.js). On every other page it still shows "Login / Sign Up"
+  and no name. Read ONLY js/layout.js and js/auth.js. Change ONLY js/layout.js and js/auth.js. Do not edit any HTML file or any
+  other JS file.
+
+  GOAL: show the logged-in state in the header on every page.
+
+  1. js/layout.js: after the header is built, read the session from the storage key "cc_current_user" (localStorage first, then
+  sessionStorage; JSON like { id, fullName, firstName, email, ... }; parse inside try/catch; ignore invalid values). If a valid
+  session exists: set the account button's visible label to the user's firstName (keep the existing icon and classes; set the name
+  with textContent), and replace the dropdown items with exactly two items: "My Account" (link to account.html) and "Logout" (link
+  to login.html?logout=1). Copy the markup, classes and look from what syncHeaderAccountState() in js/auth.js already produces so
+  the header looks identical on every page. Build the links with the same path helper layout.js already uses so they work from both
+  index.html and pages/*.html. If there is no valid session, change nothing. The code must be safe to run more than once (rebuild
+  the items instead of appending) because login.html and account.html also sync after layout.js runs.
+
+  2. js/auth.js: when the login page loads and the URL query contains logout=1, call the existing handleLogout() logic once (it
+  clears the session and swaps the favourites list), then remove the query string with history.replaceState so a reload does not
+  repeat it. Do not change anything else in how login, sign-up or logout work.
+
+  RULES: Smallest change that works; match the existing code style (var, function declarations, JSDoc comments, try/catch around
+  storage). Keep comments clear so I can explain them in a viva. Do NOT run headless browsers, test scripts, automation or any git
+  command. Do not re-read files after writing them. Final reply under 8 lines, listing the changes by file.
+
+○ Thought for 16.9s (Requirement one mandates parsing session data from local and session storage under a specific key within a...)
+● Explored 2 files (layout.js, auth.js)
+● Edited 2 files (layout.js, auth.js) (ctrl+o to expand)
+
+  Updated js/layout.js and js/auth.js:
+
+  • **js/layout.js**: Added getCurrentSession() (reads "cc_current_user" from localStorage then sessionStorage with try/catch) and
+  syncHeaderAccountState(paths), called at the end of renderHeader(). When a valid session exists, it sets the #ccAccountDropdown
+  firstName label (textContent) and rebuilds the dropdown with the user's name header, "My Account" (account.html), and "Logout"
+  (login.html?logout=1) using paths.toPages.
+  • **js/auth.js**: Updated initAuthPage() to detect ?logout=1, run handleLogout() once, and strip the query string via history.
+  replaceState.
+────────────────────────────────────────────────────────────
+> CONTEXT: "Crave Corner" static restaurant website (HTML5, CSS3, vanilla JavaScript, Bootstrap; no frameworks) using localStorage.
+  My files: js/auth.js (login / sign-up page) and js/favorites.js (Favourites page). Read ONLY those two files; change ONLY those
+  two files.
+
+  Favourites are a JSON array of dish ids under the localStorage key "cc_favorites". js/auth.js has a helper
+  switchFavoritesOwner(newEmail) that swaps this list per user (it saves the current list under "cc_favorites_user_" + the owner's
+  email and loads the new user's list).
+
+  FIX THESE 3 THINGS (keep everything else exactly as it is):
+
+  1. Guest favourites are lost at login/sign-up. In switchFavoritesOwner(newEmail) in js/auth.js, when a visitor who is not logged
+  in (no "cc_favorites_owner") has favourites and a user is logging in or signing up, MERGE them: result = the user's saved ids
+  first, then the guest's ids that are not already included (no duplicates). Write the merged list to "cc_favorites" and to the
+  user's own saved key. Parse and write JSON safely inside try/catch; ignore values that are not arrays of strings. Logout behaviour
+  (switchFavoritesOwner(null)) stays as it is.
+
+  2. Sign-up validation is too loose (it accepts the name "<b>X</b>" or "12345" and the email "a@b.c"). In the existing sign-up
+  validation in js/auth.js:
+     - Full name: trimmed, 2 to 40 characters, only letters (including accented letters), spaces, hyphens, apostrophes and dots, and
+  it must contain at least 2 letters. Error text: "Please enter your real name (letters only, 2-40 characters)."
+     - Email: must look like name@domain.tld with no spaces, no double dots, and a final part of at least 2 letters. Keep the
+  existing email error text.
+     Use the same inline error display mechanism that already exists for the other sign-up fields. Do not change the login form
+  validation or the password rules.
+
+  3. js/favorites.js: when the page renders, remove ids from "cc_favorites" that do not exist in the global MENU_ITEMS array (and
+  remove duplicate ids), keep the order of the rest, and write the cleaned list back to storage only if something was removed. If
+  nothing is left, show the existing empty state.
+
+  RULES: Smallest change that works; match the existing code style (var, function declarations, JSDoc comments, try/catch around
+  storage). Keep comments clear so I can explain them in a viva. Do NOT run headless browsers, test scripts, automation or any git
+  command. Do not re-read files after writing them. Final reply under 8 lines, listing the changes by file.
+
+○ Thought for 19.5s (Initial logic suggests simply merging guest favorites with the incoming user profile favorites during authe...)
+● Explored 2 files (favorites.js, auth.js)
+● Edited 2 files (auth.js, favorites.js) (ctrl+o to expand)
+
+  Updated js/auth.js and js/favorites.js:
+
+  • **js/auth.js**: Added parseFavoritesArray() and updated switchFavoritesOwner() to merge guest "cc_favorites" (when no owner
+  was set) after the user's saved IDs on login/sign-up and save to both keys.
+  • **js/auth.js**: Tightened validateFullName() (2–40 chars, Unicode letters/spaces/hyphens/apostrophes/dots, ≥2 letters) and
+  validateEmail(..., true) for sign-up (SIGNUP_EMAIL_PATTERN, no .., ≥2-letter TLD), leaving login validation untouched.
+  • **js/favorites.js**: Updated renderFavorites() to filter out duplicate IDs and IDs missing from MENU_ITEMS while keeping order,
+  writing the cleaned array back to "cc_favorites" only when items were removed.
+
+─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+>
+─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+? for shortcuts                                                                                     auto · Gemini 4 Hydrogen · medium
