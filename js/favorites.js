@@ -452,14 +452,25 @@
       return;
     }
 
-    var ids = loadFavoriteIds();
+    var rawIds = readJsonArray(FAVORITES_KEY);
 
-    /* Resolve ids to dish objects, skipping any that no longer exist */
+    /* Keep only unique, valid dish IDs that exist in MENU_ITEMS, preserving order */
+    var cleanedIds = [];
     var dishes = [];
-    ids.forEach(function (id) {
-      var dish = findDishById(id);
-      if (dish) { dishes.push(dish); }
+    rawIds.forEach(function (id) {
+      if (typeof id === "string" && id.trim() !== "" && cleanedIds.indexOf(id) === -1) {
+        var dish = findDishById(id);
+        if (dish) {
+          cleanedIds.push(id);
+          dishes.push(dish);
+        }
+      }
     });
+
+    /* Write the cleaned list back to storage only if something was removed */
+    if (cleanedIds.length !== rawIds.length) {
+      writeJson(FAVORITES_KEY, cleanedIds);
+    }
 
     if (dishes.length === 0) {
       showEmptyState();
