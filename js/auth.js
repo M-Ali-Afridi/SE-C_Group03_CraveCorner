@@ -849,6 +849,19 @@
     seedDemoAccount();
     bindEvents();
 
+    // Handle header Logout links from other pages (?logout=1)
+    var isLogoutRedirect = typeof URLSearchParams === "function"
+      ? new URLSearchParams(window.location.search).get("logout") === "1"
+      : /[?&]logout=1(?:&|$)/.test(window.location.search);
+
+    if (isLogoutRedirect) {
+      handleLogout();
+      if (window.history && typeof window.history.replaceState === "function") {
+        window.history.replaceState(null, "", window.location.pathname + window.location.hash);
+      }
+      return;
+    }
+
     var activeSession = getCurrentSession();
     syncHeaderAccountState(activeSession);
 
