@@ -20,7 +20,7 @@ var FORM_STORAGE_KEY  = "cc_checkout_form";  // localStorage key for auto-saved 
 var DELIVERY_FEE         = 200;
 // Fee charged when customer selects Pickup (always Rs. 0)
 var PICKUP_FEE           = 0;
-var TAX_RATE             = 0.05;      // 5% tax applied to the subtotal
+var TAX_RATE             = 0.05;      // 5% tax applied to subtotal minus discount
 var VALID_PROMO_CODE     = "CRAVE10"; // the only accepted promo code
 var PROMO_DISCOUNT_RATE  = 0.10;     // 10% discount applied when promo is active
 
@@ -101,9 +101,9 @@ function loadPromo() {
     return "";
 }
 
-// Read the active logged-in user's email from localStorage ("Remember Me") or sessionStorage.
-// Returns the email in lower case, or "" if no valid user session exists (guest checkout).
-function getLoggedInEmail() {
+// Read the active logged-in user object from localStorage ("Remember Me") or sessionStorage.
+// Returns the user object, or null if no valid user session exists.
+function getLoggedInUser() {
     var raw = "";
     try {
         raw = localStorage.getItem("cc_current_user");
@@ -118,15 +118,25 @@ function getLoggedInEmail() {
         }
     }
     if (!raw) {
-        return "";
+        return null;
     }
     try {
         var user = JSON.parse(raw);
-        if (user && typeof user.email === "string") {
-            return user.email.trim().toLowerCase();
+        if (user && typeof user === "object") {
+            return user;
         }
     } catch (e) {
-        return "";
+        return null;
+    }
+    return null;
+}
+
+// Read the active logged-in user's email from localStorage ("Remember Me") or sessionStorage.
+// Returns the email in lower case, or "" if no valid user session exists (guest checkout).
+function getLoggedInEmail() {
+    var user = getLoggedInUser();
+    if (user && typeof user.email === "string") {
+        return user.email.trim().toLowerCase();
     }
     return "";
 }
@@ -231,13 +241,19 @@ function calculateTotals(cartItems, isDelivery) {
 
     var fee = calculateDeliveryFee(isDelivery);
 
-    var taxAmount = Math.round(subtotal * TAX_RATE);
-
     var promoCode      = loadPromo();
     var promoActive    = (promoCode === VALID_PROMO_CODE);
     var discountAmount = promoActive ? Math.round(subtotal * PROMO_DISCOUNT_RATE) : 0;
 
-    var totalAmount = subtotal + fee + taxAmount - discountAmount;
+    // Tax rule: 5% applied to subtotal minus discount
+    var taxableAmount = subtotal - discountAmount;
+    if (taxableAmount < 0) {
+        taxableAmount = 0;
+    }
+    var taxAmount = Math.round(taxableAmount * TAX_RATE);
+
+    // Total rule: Subtotal - Discount + Delivery Fee + Tax
+    var totalAmount = subtotal - discountAmount + fee + taxAmount;
 
     return {
         subtotal:       subtotal,
@@ -358,17 +374,38 @@ function validateName() {
     return true;
 }
 
-// Validate the Email field (simple format check)
+// Validate the Email Address field.
+// Accepted examples: ayesha@gmail.com, ali.khan_99@yahoo.com, student@nu.edu.pk, user+tag@company.org
+// Rejected examples: ali@x.c, ali@gmail, ali@@gmail.com, ali@gmail..com, x@.com, spaces anywhere
 function validateEmail() {
     var field = document.getElementById("customer-email");
-    if (!field) { return true; }
+    if (!field) {
+        return true;
+    }
+
     var val = field.value.trim();
-    var emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    if (!emailPattern.test(val)) {
+
+    // Reject empty input or any value containing spaces
+    if (val === "" || val.indexOf(" ") !== -1) {
         showError("customer-email", "email-error", "email-valid",
-                  "Please enter a valid email address.");
+                  "Please enter a valid email address like name@gmail.com.");
         return false;
     }
+
+    // Regular expression for name@domain.ending:
+    // 1. ^[a-zA-Z0-9_+-]+(\.[a-zA-Z0-9_+-]+)* : name before @ (cannot start/end with dot, no double dots)
+    // 2. @ : exactly one @ separator
+    // 3. [a-zA-Z0-9-]{2,} : domain name at least 2 characters (cannot be empty, e.g. rejects x@.com)
+    // 4. (\.[a-zA-Z0-9-]{2,})* : optional subdomains (e.g. .nu, .edu)
+    // 5. \.[a-zA-Z]{2,}$ : domain ending at least 2 letters (e.g. .com, .pk; rejects ali@x.c)
+    var emailPattern = /^[a-zA-Z0-9_+-]+(\.[a-zA-Z0-9_+-]+)*@[a-zA-Z0-9-]{2,}(\.[a-zA-Z0-9-]{2,})*\.[a-zA-Z]{2,}$/;
+
+    if (!emailPattern.test(val)) {
+        showError("customer-email", "email-error", "email-valid",
+                  "Please enter a valid email address like name@gmail.com.");
+        return false;
+    }
+
     clearError("customer-email", "email-error", "email-valid");
     return true;
 }
@@ -639,6 +676,23 @@ function loadFormValues() {
     if (phoneField && data.phone)   { phoneField.value = data.phone;   }
     if (addrField  && data.address) { addrField.value  = data.address; }
 
+    // Prefill name and email from logged-in user session if fields were not restored from saved form
+    var loggedInUser = getLoggedInUser();
+    if (loggedInUser) {
+        if (nameField && nameField.value.trim() === "") {
+            var userName = loggedInUser.fullName || loggedInUser.name || "";
+            if (userName) {
+                nameField.value = userName;
+            }
+        }
+        if (emailField && emailField.value.trim() === "") {
+            var userEmail = loggedInUser.email || "";
+            if (userEmail) {
+                emailField.value = userEmail;
+            }
+        }
+    }
+
     if (data.payment) {
         var payOptions = document.querySelectorAll('[name="paymentMethod"]');
         for (var p = 0; p < payOptions.length; p++) {
@@ -689,6 +743,48 @@ function getPaymentLabel(value) {
     return value;
 }
 
+// Shows or hides the storage error message near the Place Order button
+function showSaveError(message) {
+    var errorEl = document.getElementById("order-save-error");
+    if (!errorEl) {
+        return;
+    }
+    if (message) {
+        errorEl.textContent = message;
+        errorEl.classList.remove("d-none");
+    } else {
+        errorEl.textContent = "";
+        errorEl.classList.add("d-none");
+    }
+}
+
+// Saves the placed order into localStorage (cc_last_order and cc_orders).
+// Returns true if the order was saved, false if storage failed.
+function saveOrder(order) {
+    try {
+        localStorage.setItem(ORDER_STORAGE_KEY, JSON.stringify(order));
+    } catch (e) {
+        return false;
+    }
+
+    try {
+        var existingRaw = localStorage.getItem(ORDERS_LIST_KEY);
+        var existingList = [];
+        if (existingRaw) {
+            existingList = JSON.parse(existingRaw);
+        }
+        if (!Array.isArray(existingList)) {
+            existingList = [];
+        }
+        existingList.push(order);
+        localStorage.setItem(ORDERS_LIST_KEY, JSON.stringify(existingList));
+    } catch (e) {
+        // cc_last_order is saved, so order counts as placed even if history list fails
+    }
+
+    return true;
+}
+
 // Place the order: validate, build order object, save, clear cart, redirect
 function placeOrder() {
     var allValid = validateAll();
@@ -734,26 +830,16 @@ function placeOrder() {
         ownerEmail:   getLoggedInEmail()
     };
 
-    // Save the most recent order (read on the Order Confirmation page)
-    try {
-        localStorage.setItem(ORDER_STORAGE_KEY, JSON.stringify(order));
-    } catch (e) { }
+    showSaveError("");
 
-    // Also append to the full order history list
-    try {
-        var existingRaw  = localStorage.getItem(ORDERS_LIST_KEY);
-        var existingList = [];
-        if (existingRaw) {
-            existingList = JSON.parse(existingRaw);
-        }
-        if (!Array.isArray(existingList)) {
-            existingList = [];
-        }
-        existingList.push(order);
-        localStorage.setItem(ORDERS_LIST_KEY, JSON.stringify(existingList));
-    } catch (e) { }
+    // Try saving the order; if it fails, keep cart safe and show error
+    var isSaved = saveOrder(order);
+    if (!isSaved) {
+        showSaveError("Sorry, we could not save your order because browser storage is full or blocked. Your cart is safe, please try again.");
+        return;
+    }
 
-    // Clear the cart, the promo and the saved form
+    // Only clear cart, promo, and saved form when order is safely stored
     try {
         localStorage.removeItem(CART_STORAGE_KEY);
         localStorage.removeItem(PROMO_STORAGE_KEY);

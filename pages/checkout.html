@@ -70,8 +70,10 @@
                 autocomplete="name"
                 required
               >
-              <p id="name-error" class="error-text d-none" role="alert" aria-live="polite"></p>
-              <p id="name-valid" class="valid-text d-none" aria-live="polite">&#10003; Looks good</p>
+              <div class="field-message">
+                <p id="name-error" class="error-text d-none" role="alert" aria-live="polite"></p>
+                <p id="name-valid" class="valid-text d-none" aria-live="polite">&#10003; Looks good</p>
+              </div>
             </div>
 
             <!-- Email Address -->
@@ -88,8 +90,10 @@
                 autocomplete="email"
                 required
               >
-              <p id="email-error" class="error-text d-none" role="alert" aria-live="polite"></p>
-              <p id="email-valid" class="valid-text d-none" aria-live="polite">&#10003; Looks good</p>
+              <div class="field-message">
+                <p id="email-error" class="error-text d-none" role="alert" aria-live="polite"></p>
+                <p id="email-valid" class="valid-text d-none" aria-live="polite">&#10003; Looks good</p>
+              </div>
             </div>
 
             <!-- Phone Number -->
@@ -106,8 +110,10 @@
                 autocomplete="tel"
                 required
               >
-              <p id="phone-error" class="error-text d-none" role="alert" aria-live="polite"></p>
-              <p id="phone-valid" class="valid-text d-none" aria-live="polite">&#10003; Looks good</p>
+              <div class="field-message">
+                <p id="phone-error" class="error-text d-none" role="alert" aria-live="polite"></p>
+                <p id="phone-valid" class="valid-text d-none" aria-live="polite">&#10003; Looks good</p>
+              </div>
             </div>
 
             <!-- Delivery Address (hidden when Pickup is selected) -->
@@ -124,8 +130,10 @@
                 autocomplete="street-address"
                 required
               ></textarea>
-              <p id="address-error" class="error-text d-none" role="alert" aria-live="polite"></p>
-              <p id="address-valid" class="valid-text d-none" aria-live="polite">&#10003; Looks good</p>
+              <div class="field-message">
+                <p id="address-error" class="error-text d-none" role="alert" aria-live="polite"></p>
+                <p id="address-valid" class="valid-text d-none" aria-live="polite">&#10003; Looks good</p>
+              </div>
             </div>
 
             <!-- Payment Method Radio Group -->
@@ -149,8 +157,10 @@
                   <span>Digital Wallet</span>
                 </label>
               </div>
-              <p id="payment-error" class="error-text d-none" role="alert" aria-live="polite"></p>
-              <p id="payment-valid" class="valid-text d-none" aria-live="polite">&#10003; Payment method selected</p>
+              <div class="field-message">
+                <p id="payment-error" class="error-text d-none" role="alert" aria-live="polite"></p>
+                <p id="payment-valid" class="valid-text d-none" aria-live="polite">&#10003; Payment method selected</p>
+              </div>
             </fieldset>
 
             <!-- Delivery or Pickup Radio Group -->
@@ -219,6 +229,7 @@
             >
               Place Order
             </button>
+            <p id="order-save-error" class="error-text order-save-error d-none" role="alert" aria-live="polite"></p>
           </div>
         </aside>
       </div>

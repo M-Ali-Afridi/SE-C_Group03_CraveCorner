@@ -353,6 +353,11 @@
   font-weight: 500;
 }
 
+.summary-discount-value {
+  color: var(--cc-sage);
+  font-weight: 600;
+}
+
 .summary-divider {
   border: 0;
   border-top: 1px solid var(--cc-border);

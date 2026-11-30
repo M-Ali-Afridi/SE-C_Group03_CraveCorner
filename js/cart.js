@@ -36,8 +36,11 @@ const PROMO_STORAGE_KEY = "cravePromo";
 // Delivery fee in Rs. when the cart has items (Rs. 200; Pickup is free on Checkout)
 const DELIVERY_FEE = 200;
 
-// Sales tax rate (5% of subtotal)
+// Sales tax rate (5% of subtotal minus discount)
 const TAX_RATE = 0.05;
+
+// Maximum allowed quantity per item in the cart
+const MAX_QUANTITY = 10;
 
 // Only valid promo code (case-insensitive after trimming spaces)
 const VALID_PROMO_CODE = "CRAVE10";
@@ -82,6 +85,7 @@ function loadCart() {
     }
 
     var cleanItems = [];
+    var cartWasAdjusted = false;
     for (var i = 0; i < parsedData.length; i = i + 1) {
       var rawItem = parsedData[i];
       if (!rawItem || typeof rawItem !== "object" || !rawItem.name) {
@@ -100,6 +104,10 @@ function loadCart() {
       var quantity = Math.round(Number(rawQty));
       if (isNaN(quantity) || quantity < 1) {
         quantity = 1;
+      }
+      if (quantity > MAX_QUANTITY) {
+        quantity = MAX_QUANTITY;
+        cartWasAdjusted = true;
       }
 
       var itemSize = "";
@@ -140,6 +148,10 @@ function loadCart() {
         size: itemSize,
         addons: itemAddons
       });
+    }
+
+    if (cartWasAdjusted) {
+      saveCart(cleanItems);
     }
 
     return cleanItems;
@@ -480,13 +492,14 @@ function showCart() {
    -------------------------------------------------------------------------- */
 
 // Shows an invalid quantity error under a specific product card for 3 seconds
-function showQuantityError(index) {
+function showQuantityError(index, message) {
   var errorEl = document.getElementById("product-error-" + index);
   if (!errorEl) {
     return;
   }
 
-  errorEl.textContent = "Invalid quantity. Please enter a valid quantity.";
+  var textToShow = message ? message : "Invalid quantity. Please enter a valid quantity.";
+  errorEl.textContent = textToShow;
   errorEl.classList.remove("d-none");
 
   if (quantityErrorTimers[index]) {
@@ -499,10 +512,16 @@ function showQuantityError(index) {
   }, ERROR_DISPLAY_MS);
 }
 
-// Increases an item's quantity by 1 and refreshes the cart
+// Increases an item's quantity by 1 (up to MAX_QUANTITY = 10) and refreshes the cart
 function increaseQuantity(index) {
   var cartItems = loadCart();
   if (index < 0 || index >= cartItems.length) {
+    return;
+  }
+
+  if (cartItems[index].quantity >= MAX_QUANTITY) {
+    cartItems[index].quantity = MAX_QUANTITY;
+    showQuantityError(index, "Maximum quantity is 10 per item.");
     return;
   }
 
@@ -520,7 +539,7 @@ function decreaseQuantity(index) {
 
   if (cartItems[index].quantity <= 1) {
     cartItems[index].quantity = 1;
-    showQuantityError(index);
+    showQuantityError(index, "Invalid quantity. Please enter a valid quantity.");
     return;
   }
 
@@ -591,18 +610,26 @@ function calculateTotals(cartItems) {
 
   var deliveryFee = calculateDeliveryFee(cartItems);
 
-  var taxAmount = Math.round(subtotal * TAX_RATE);
-
   var discountAmount = 0;
   if (cartItems.length > 0 && loadPromo() === VALID_PROMO_CODE) {
     discountAmount = Math.round(subtotal * PROMO_DISCOUNT_RATE);
   }
 
-  var totalAmount = subtotal + deliveryFee + taxAmount - discountAmount;
+  // Tax rule: 5% applied to subtotal minus discount
+  var taxableAmount = subtotal - discountAmount;
+  if (taxableAmount < 0) {
+    taxableAmount = 0;
+  }
+  var taxAmount = Math.round(taxableAmount * TAX_RATE);
+
+  // Total rule: Subtotal - Discount + Delivery Fee + Tax
+  var totalAmount = subtotal - discountAmount + deliveryFee + taxAmount;
 
   var subtotalEl = document.getElementById("summary-subtotal");
   var deliveryEl = document.getElementById("summary-delivery");
   var taxEl = document.getElementById("summary-tax");
+  var discountRow = document.getElementById("summary-discount-row");
+  var discountEl = document.getElementById("summary-discount");
   var totalEl = document.getElementById("summary-total");
   var mobileTotalEl = document.getElementById("mobile-summary-total");
 
@@ -614,6 +641,14 @@ function calculateTotals(cartItems) {
   }
   if (taxEl) {
     taxEl.textContent = formatPrice(taxAmount);
+  }
+  if (discountRow && discountEl) {
+    if (discountAmount > 0) {
+      discountEl.textContent = "- " + formatPrice(discountAmount);
+      discountRow.classList.remove("d-none");
+    } else {
+      discountRow.classList.add("d-none");
+    }
   }
   if (totalEl) {
     totalEl.textContent = formatPrice(totalAmount);
