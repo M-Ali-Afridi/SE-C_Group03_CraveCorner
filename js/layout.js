@@ -150,10 +150,17 @@
         '<path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>' +
       "</svg>";
 
+    var logoSrc = paths.toRoot + "images/logo/logo.webp";
+
     return (
       '<nav class="navbar navbar-expand-lg cc-navbar py-2" aria-label="Main navigation">' +
         '<div class="container">' +
-          '<a class="navbar-brand cc-brand" href="' + paths.toRoot + 'index.html">Crave Corner</a>' +
+          '<a class="navbar-brand cc-brand" href="' + paths.toRoot + 'index.html">' +
+            '<span class="cc-brand-logo-wrap" aria-hidden="true">' +
+              '<img src="' + logoSrc + '" alt="" class="cc-brand-logo">' +
+            "</span>" +
+            "<span>Crave Corner</span>" +
+          "</a>" +
           '<div class="d-flex align-items-center gap-1 order-lg-3">' +
             '<a class="cc-icon-btn cc-heart-btn' + (favActive ? " active" : "") + '" ' +
               'href="' + paths.toPages + 'favorites.html" aria-label="Favourites" title="Favourites"' +
@@ -208,12 +215,21 @@
       })
       .join("");
 
+    var logoSrc = paths.toRoot + "images/logo/logo.webp";
+
     return (
       '<div class="container py-5">' +
         '<div class="row gy-4 text-center text-md-start">' +
           '<div class="col-12 col-md-4">' +
-            '<h5 class="cc-footer-brand mb-2">Crave Corner</h5>' +
-            '<p class="cc-footer-text mb-0">Fresh food, fast</p>' +
+            '<div class="cc-footer-brand-wrap">' +
+              '<a class="cc-footer-logo-wrap" href="' + paths.toRoot + 'index.html" aria-label="Crave Corner Home">' +
+                '<img src="' + logoSrc + '" alt="" class="cc-brand-logo" aria-hidden="true">' +
+              "</a>" +
+              "<div>" +
+                '<h5 class="cc-footer-brand mb-1">Crave Corner</h5>' +
+                '<p class="cc-footer-text mb-0">Fresh food, fast</p>' +
+              "</div>" +
+            "</div>" +
           "</div>" +
           '<div class="col-12 col-md-4">' +
             '<h6 class="cc-footer-heading mb-3">Quick links</h6>' +
