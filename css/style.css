@@ -63,6 +63,8 @@ p, label, .form-label {
 .cc-navbar {
   background-color: var(--cc-white);
   border-bottom: 1px solid var(--cc-border);
+  position: relative;
+  z-index: 1030;
 }
 
 .cc-brand {
@@ -110,15 +112,80 @@ p, label, .form-label {
   transform: scale(1.04);
 }
 
-@media (max-width: 575.98px) {
+@media (max-width: 576px) {
+  /* Keep brand + right-side icons on one compact row down to 320px */
+  .cc-navbar > .container {
+    padding-left: 0.5rem;
+    padding-right: 0.5rem;
+    gap: 0.25rem;
+  }
+
   .cc-brand {
-    font-size: 1.2rem;
-    gap: 0.45rem;
+    margin-right: 0;
+    min-width: 0;
+    white-space: nowrap;
+    font-size: clamp(0.88rem, 4.2vw, 1.2rem);
+    gap: 0.35rem;
   }
 
   .cc-brand-logo-wrap {
-    width: 34px;
-    height: 34px;
+    width: 28px;
+    height: 28px;
+  }
+
+  .cc-header-actions {
+    flex-shrink: 0;
+    gap: 0 !important;
+  }
+
+  /* Hide username text on small screens so every page's header is identical */
+  .cc-header-user-name {
+    display: none;
+  }
+
+  /* Ensure 44x44px minimum tap targets without horizontal overflow */
+  .cc-header-actions .cc-icon-btn {
+    position: relative;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0.35rem;
+  }
+
+  /* Tuck cart badge onto the corner of the icon on small screens so width stays 44px */
+  .cc-header-actions .cc-cart-badge {
+    position: absolute;
+    top: 3px;
+    right: 2px;
+    font-size: 0.65rem;
+    padding: 0.1rem 0.32rem;
+    line-height: 1.1;
+  }
+
+  .cc-navbar .navbar-toggler {
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0.25rem 0.45rem;
+    margin-left: 0 !important;
+    border-color: var(--cc-border);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .cc-navbar .navbar-toggler:focus {
+    box-shadow: 0 0 0 0.2rem rgba(116, 61, 43, 0.2);
+  }
+
+  .cc-navbar .nav-link {
+    min-height: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .cc-navbar .dropdown-item {
+    font-size: 0.88rem;
+    padding: 0.5rem 0.85rem;
   }
 }
 
@@ -203,6 +270,62 @@ p, label, .form-label {
   padding: 0.15rem 0.45rem;
   border-radius: 999px;
   line-height: 1.2;
+}
+
+/* Account button username label & dropdown brand styling across all pages */
+.cc-header-user-name {
+  max-width: 110px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 0.88rem;
+  font-weight: 600;
+}
+
+.cc-navbar .dropdown-menu {
+  background-color: var(--cc-white);
+  border: 1px solid var(--cc-border);
+  border-radius: 0.65rem;
+  z-index: 1040;
+  max-width: calc(100vw - 1.5rem);
+}
+
+.cc-navbar .dropdown-item {
+  color: var(--cc-brown);
+  font-size: 0.92rem;
+  padding: 0.55rem 1rem;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+}
+
+.cc-navbar .dropdown-item:hover,
+.cc-navbar .dropdown-item:focus {
+  color: var(--cc-terracotta);
+  background-color: var(--cc-soft-tint);
+}
+
+.cc-navbar .dropdown-item.active,
+.cc-navbar .dropdown-item:active {
+  color: var(--cc-white);
+  background-color: var(--cc-brown);
+}
+
+.cc-dropdown-user-label {
+  color: var(--cc-brown);
+  font-size: 0.85rem;
+}
+
+.cc-navbar .dropdown-item.cc-dropdown-logout {
+  color: var(--cc-error);
+  font-weight: 500;
+}
+
+.cc-navbar .dropdown-item.cc-dropdown-logout:hover,
+.cc-navbar .dropdown-item.cc-dropdown-logout:focus,
+.cc-navbar .dropdown-item.cc-dropdown-logout:active {
+  color: var(--cc-error);
+  background-color: rgba(192, 57, 43, 0.08);
 }
 
 /* 4. Consistent Buttons (Primary & Secondary) */
