@@ -240,6 +240,95 @@
     return wrap;
   }
 
+  var cartToastTimer = null;
+
+  /**
+   * Shows a brief pop-up notification confirming the item was added to the cart.
+   */
+  function showCartToast(itemName) {
+    var toast = document.getElementById("cc-menu-cart-toast");
+    if (!toast) {
+      toast = document.createElement("div");
+      toast.id = "cc-menu-cart-toast";
+      toast.className = "cc-menu-cart-toast";
+      toast.setAttribute("role", "status");
+      toast.setAttribute("aria-live", "polite");
+      document.body.appendChild(toast);
+    }
+
+    toast.textContent = itemName + " has been successfully added to cart.";
+    toast.classList.add("is-visible");
+
+    if (cartToastTimer) {
+      window.clearTimeout(cartToastTimer);
+    }
+    cartToastTimer = window.setTimeout(function () {
+      toast.classList.remove("is-visible");
+    }, 2600);
+  }
+
+  /**
+   * Adds the default configuration of a menu item to localStorage ("cc_cart")
+   * and updates the navbar cart badge.
+   */
+  function addDefaultItemToCart(item) {
+    var isPizza = Boolean(item.sizes);
+    var defaultSize = isPizza ? "Medium" : null;
+    var defaultPrice = isPizza ? item.sizes.medium : item.price;
+
+    var cart = [];
+    try {
+      var raw = localStorage.getItem("cc_cart");
+      var parsed = raw ? JSON.parse(raw) : [];
+      if (Array.isArray(parsed)) {
+        cart = parsed.filter(function (entry) {
+          return entry && typeof entry === "object" && typeof entry.id === "string";
+        });
+      }
+    } catch (err) {
+      cart = [];
+    }
+
+    var matched = false;
+    for (var i = 0; i < cart.length; i += 1) {
+      var line = cart[i];
+      var lineSize = line.size !== undefined ? line.size : null;
+      var lineAddons = Array.isArray(line.addons) ? line.addons : [];
+      if (line.id === item.id && lineSize === defaultSize && lineAddons.length === 0) {
+        var existingQty = Number(line.quantity !== undefined ? line.quantity : line.qty);
+        line.quantity = (isNaN(existingQty) || existingQty < 1 ? 0 : existingQty) + 1;
+        line.unitPrice = defaultPrice;
+        if (!line.image && item.image) {
+          line.image = item.image;
+        }
+        matched = true;
+        break;
+      }
+    }
+
+    if (!matched) {
+      cart.push({
+        id: item.id,
+        name: item.name,
+        size: defaultSize,
+        addons: [],
+        quantity: 1,
+        unitPrice: defaultPrice,
+        image: item.image || ""
+      });
+    }
+
+    try {
+      localStorage.setItem("cc_cart", JSON.stringify(cart));
+    } catch (err) {
+      // Ignore storage quota errors
+    }
+
+    if (typeof window.ccUpdateCartBadge === "function") {
+      window.ccUpdateCartBadge();
+    }
+  }
+
   /**
    * Builds one Bootstrap grid column containing an <article class="cc-card"> dish card.
    */
@@ -270,13 +359,35 @@
     var footerBlock = document.createElement("div");
     footerBlock.className = "cc-menu-card-footer";
 
+    var actionsRow = document.createElement("div");
+    actionsRow.className = "cc-menu-card-actions";
+
     var detailsLink = document.createElement("a");
     detailsLink.className = "btn btn-cc-secondary cc-view-details-btn";
     detailsLink.href = "dish-details.html?id=" + encodeURIComponent(item.id);
     detailsLink.textContent = "View Details";
 
+    var addBtn = document.createElement("button");
+    addBtn.type = "button";
+    addBtn.className = "btn btn-cc-primary cc-quick-add-btn";
+    addBtn.textContent = "+";
+    addBtn.setAttribute("aria-label", "Add " + item.name + " to cart");
+    addBtn.addEventListener("click", function () {
+      addDefaultItemToCart(item);
+      showCartToast(item.name);
+      addBtn.textContent = "✓";
+      addBtn.classList.add("is-added");
+      window.setTimeout(function () {
+        addBtn.textContent = "+";
+        addBtn.classList.remove("is-added");
+      }, 900);
+    });
+
+    actionsRow.appendChild(detailsLink);
+    actionsRow.appendChild(addBtn);
+
     footerBlock.appendChild(createPriceElement(item));
-    footerBlock.appendChild(detailsLink);
+    footerBlock.appendChild(actionsRow);
 
     cardBody.appendChild(headerBlock);
     cardBody.appendChild(footerBlock);
