@@ -14,6 +14,7 @@
   var SESSION_KEY = "cc_current_user";
   var MIN_PASSWORD_LENGTH = 8;
   var EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  var SIGNUP_EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[A-Za-z]{2,}$/;
 
   // ---- Pre-seeded demo account ----
   // This simulated account exists so the order-details feature can be shown
@@ -136,9 +137,36 @@
   }
 
   /**
+   * Parses a JSON array of non-empty dish ID strings from storage.
+   * Returns [] when absent, invalid JSON, or not an array of strings.
+   */
+  function parseFavoritesArray(raw) {
+    if (!raw) {
+      return [];
+    }
+    try {
+      var parsed = JSON.parse(raw);
+      if (!Array.isArray(parsed)) {
+        return [];
+      }
+      var result = [];
+      for (var i = 0; i < parsed.length; i += 1) {
+        if (typeof parsed[i] === "string" && parsed[i].trim() !== "" && result.indexOf(parsed[i]) === -1) {
+          result.push(parsed[i]);
+        }
+      }
+      return result;
+    } catch (error) {
+      return [];
+    }
+  }
+
+  /**
    * Swaps cc_favorites to belong to newEmail (string) or no one (null/undefined).
    * Saves the outgoing owner's list under cc_favorites_user_<email>, then
    * restores the incoming owner's list into cc_favorites (or removes it).
+   * When a logged-out visitor has favourites and logs in / signs up, merges
+   * the guest favourites into the user's saved list without duplicates.
    * Duplicated verbatim in js/account.js because account.html does not load auth.js.
    */
   function switchFavoritesOwner(newEmail) {
@@ -148,8 +176,8 @@
 
       // Step 1 – persist the current owner's list before switching away
       var currentOwner = window.localStorage.getItem(ownerKey);
+      var currentFav = window.localStorage.getItem(favKey);
       if (currentOwner) {
-        var currentFav = window.localStorage.getItem(favKey);
         if (currentFav !== null) {
           window.localStorage.setItem("cc_favorites_user_" + currentOwner, currentFav);
         }
@@ -163,10 +191,23 @@
         window.localStorage.removeItem(ownerKey);
       }
 
-      // Step 3 – load the new owner's saved list (or start fresh)
+      // Step 3 – load the new owner's saved list (merging guest favourites if any)
       if (nextOwner) {
-        var saved = window.localStorage.getItem("cc_favorites_user_" + nextOwner);
-        if (saved !== null) {
+        var userKey = "cc_favorites_user_" + nextOwner;
+        var saved = window.localStorage.getItem(userKey);
+        var guestList = !currentOwner ? parseFavoritesArray(currentFav) : [];
+
+        if (guestList.length > 0) {
+          var merged = parseFavoritesArray(saved);
+          for (var i = 0; i < guestList.length; i += 1) {
+            if (merged.indexOf(guestList[i]) === -1) {
+              merged.push(guestList[i]);
+            }
+          }
+          var mergedJson = JSON.stringify(merged);
+          window.localStorage.setItem(favKey, mergedJson);
+          window.localStorage.setItem(userKey, mergedJson);
+        } else if (saved !== null) {
           window.localStorage.setItem(favKey, saved);
         } else {
           window.localStorage.removeItem(favKey);
@@ -210,28 +251,38 @@
      ------------------------------------------------------------------------ */
 
   /**
-   * Validates full name (required, at least 2 characters).
+   * Validates full name for sign-up: 2-40 characters, only letters (including
+   * accented), spaces, hyphens, apostrophes and dots, and at least 2 letters.
    */
   function validateFullName(value) {
     var trimmed = String(value || "").trim();
     if (!trimmed) {
       return "Full Name is required.";
     }
-    if (trimmed.length < 2) {
-      return "Full Name must be at least 2 characters.";
+    var letters = trimmed.match(/\p{L}/gu);
+    if (
+      trimmed.length < 2 ||
+      trimmed.length > 40 ||
+      !/^[\p{L} '\-.]+$/u.test(trimmed) ||
+      !letters ||
+      letters.length < 2
+    ) {
+      return "Please enter your real name (letters only, 2-40 characters).";
     }
     return "";
   }
 
   /**
    * Validates email format and optionally checks for duplicate accounts.
+   * Uses stricter name@domain.tld (no spaces, no "..", >=2 letter TLD) for sign-up.
    */
-  function validateEmail(value, checkDuplicate) {
+  function validateEmail(value, checkDuplicate, isSignup) {
     var normalized = normalizeEmail(value);
     if (!normalized) {
       return "Email Address is required.";
     }
-    if (!EMAIL_PATTERN.test(normalized)) {
+    var pattern = isSignup ? SIGNUP_EMAIL_PATTERN : EMAIL_PATTERN;
+    if (!pattern.test(normalized) || (isSignup && normalized.indexOf("..") !== -1)) {
       return "Please enter a valid email address (e.g. name@example.com).";
     }
     if (checkDuplicate && findUserByEmail(normalized)) {
@@ -552,7 +603,7 @@
     var confirmErrorEl = document.getElementById("signup-confirm-error");
 
     var nameErr = validateFullName(nameInput.value);
-    var emailErr = validateEmail(emailInput.value, true);
+    var emailErr = validateEmail(emailInput.value, true, true);
     var passwordErr = validatePassword(passwordInput.value, true);
     var confirmErr = validateConfirmPassword(passwordInput.value, confirmInput.value);
 
@@ -848,6 +899,19 @@
   function initAuthPage() {
     seedDemoAccount();
     bindEvents();
+
+    // Handle header Logout links from other pages (?logout=1)
+    var isLogoutRedirect = typeof URLSearchParams === "function"
+      ? new URLSearchParams(window.location.search).get("logout") === "1"
+      : /[?&]logout=1(?:&|$)/.test(window.location.search);
+
+    if (isLogoutRedirect) {
+      handleLogout();
+      if (window.history && typeof window.history.replaceState === "function") {
+        window.history.replaceState(null, "", window.location.pathname + window.location.hash);
+      }
+      return;
+    }
 
     var activeSession = getCurrentSession();
     syncHeaderAccountState(activeSession);

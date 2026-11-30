@@ -26,22 +26,22 @@
       orderId: "#CC104",
       status: "Delivered",
       ownerEmail: DEMO_EMAIL,
-      items: [{ name: "Chicken Burger", unitPrice: 650, quantity: 1 }],
-      subtotal: 650, deliveryFee: 0, tax: 0, discount: 0, total: 650
+      items: [{ name: "Crunch Chicken Burger", unitPrice: 649, quantity: 1 }],
+      subtotal: 649, deliveryFee: 0, tax: 0, discount: 0, total: 649
     },
     {
       orderId: "#CC105",
       status: "Preparing",
       ownerEmail: DEMO_EMAIL,
-      items: [{ name: "Zinger Burger", unitPrice: 750, quantity: 1 }],
-      subtotal: 750, deliveryFee: 0, tax: 0, discount: 0, total: 750
+      items: [{ name: "Crave Zinger Burger", unitPrice: 749, quantity: 1 }],
+      subtotal: 749, deliveryFee: 0, tax: 0, discount: 0, total: 749
     },
     {
       orderId: "#CC106",
       status: "Cancelled",
       ownerEmail: DEMO_EMAIL,
-      items: [{ name: "Loaded Fries", unitPrice: 450, quantity: 1 }],
-      subtotal: 450, deliveryFee: 0, tax: 0, discount: 0, total: 450
+      items: [{ name: "Loaded Cheese Fries", unitPrice: 499, quantity: 1 }],
+      subtotal: 499, deliveryFee: 0, tax: 0, discount: 0, total: 499
     }
   ];
 
@@ -273,11 +273,24 @@
           ? rawItem.size.trim()
           : null;
 
+        // Preserve add-ons as clean strings (supports strings or { name } objects)
+        var cleanAddons = [];
+        if (Array.isArray(rawItem.addons)) {
+          rawItem.addons.forEach(function (addon) {
+            if (typeof addon === "string" && addon.trim()) {
+              cleanAddons.push(addon.trim());
+            } else if (addon && typeof addon === "object" && typeof addon.name === "string" && addon.name.trim()) {
+              cleanAddons.push(addon.name.trim());
+            }
+          });
+        }
+
         cleanItems.push({
           name: itemName,
           price: !isNaN(itemPrice) && itemPrice >= 0 ? itemPrice : 0,
           qty: !isNaN(itemQty) && itemQty > 0 ? Math.floor(itemQty) : 1,
-          size: itemSize
+          size: itemSize,
+          addons: cleanAddons
         });
       });
     }
@@ -286,6 +299,26 @@
     function safeNum(val) {
       var n = Number(val);
       return (!isNaN(n) && n >= 0) ? n : null;
+    }
+
+    // Converts placedAt (millisecond number, numeric string, or ISO string) to ms
+    function parsePlacedAt(val) {
+      if (typeof val === "number") {
+        return isFinite(val) && val > 0 ? val : null;
+      }
+      if (typeof val === "string") {
+        var trimmed = val.trim();
+        if (!trimmed) {
+          return null;
+        }
+        if (/^\d+(\.\d+)?$/.test(trimmed)) {
+          var num = Number(trimmed);
+          return isFinite(num) && num > 0 ? num : null;
+        }
+        var parsed = Date.parse(trimmed);
+        return !isNaN(parsed) && parsed > 0 ? parsed : null;
+      }
+      return null;
     }
 
     var fee = Number(rawOrder.deliveryFee);
@@ -308,7 +341,7 @@
       discount:     safeNum(rawOrder.discount),
       total:        safeNum(rawOrder.total),
       deliveryType: typeof rawOrder.deliveryType === "string" ? rawOrder.deliveryType.trim() : null,
-      placedAt:     typeof rawOrder.placedAt === "string" ? rawOrder.placedAt : null,
+      placedAt:     parsePlacedAt(rawOrder.placedAt),
       ownerEmail:   ownerEmail
     };
   }
@@ -316,7 +349,7 @@
   /**
    * Loads and returns orders belonging to the logged-in user.
    * - Runs the MAP→flat migration via loadAllOrders() if needed.
-   * - Claims ownerless orders (ownerEmail is "" or missing) for this user.
+   * - Claims ownerless orders only when customer.email matches this user.
    * - Seeds the three sample orders for the demo account when it owns none.
    * - Sorts newest first by placedAt; sample orders (no placedAt) stay last.
    */
@@ -325,14 +358,19 @@
     var allOrders = loadAllOrders();
     var dirty = false; // tracks whether we need to write allOrders back
 
-    // ---- Claim ownerless orders for the current user ---------------------
+    // ---- Claim ownerless orders matching this user's customer.email ------
     for (var i = 0; i < allOrders.length; i += 1) {
       var o = allOrders[i];
       if (o && typeof o === "object") {
         var stored = String(o.ownerEmail || o.userEmail || "").trim().toLowerCase();
         if (!stored) {
-          o.ownerEmail = userEmail;
-          dirty = true;
+          var customerEmail = (o.customer && typeof o.customer.email === "string")
+            ? o.customer.email.trim().toLowerCase()
+            : "";
+          if (customerEmail && customerEmail === userEmail) {
+            o.ownerEmail = userEmail;
+            dirty = true;
+          }
         }
       }
     }
@@ -379,13 +417,13 @@
       }
     }
 
-    // Sort: orders with placedAt descending, then sample orders (no placedAt) in their original order
+    // Sort: orders with placedAt descending (numeric ms), then sample orders (null)
     userOrders.sort(function (a, b) {
-      if (a.placedAt && b.placedAt) {
-        return new Date(b.placedAt).getTime() - new Date(a.placedAt).getTime();
+      if (a.placedAt !== null && b.placedAt !== null) {
+        return b.placedAt - a.placedAt;
       }
-      if (a.placedAt) { return -1; }
-      if (b.placedAt) { return 1; }
+      if (a.placedAt !== null) { return -1; }
+      if (b.placedAt !== null) { return 1; }
       return 0;
     });
 
@@ -398,7 +436,7 @@
 
   /**
    * Derives the live display status of an order from the minutes elapsed
-   * since order.placedAt (ISO string).  Rules:
+   * since order.placedAt (numeric ms).  Rules:
    *   < 5 min                 → "Order Placed"
    *   5 up to 15 min          → "Preparing"
    *   15 up to 30 min         → "On the way" (Delivery) | "Ready for pickup" (Pickup)
@@ -407,17 +445,13 @@
    * their stored status unchanged.
    */
   function resolveOrderStatus(order) {
-    // Cancelled orders and orders without a timestamp keep their stored status
-    if (!order.placedAt || String(order.status || "").trim() === "Cancelled") {
+    // Cancelled orders and orders without a valid timestamp keep their stored status
+    if (typeof order.placedAt !== "number" || isNaN(order.placedAt) ||
+        String(order.status || "").trim() === "Cancelled") {
       return String(order.status || "").trim();
     }
 
-    var placed = new Date(order.placedAt).getTime();
-    if (isNaN(placed)) {
-      return String(order.status || "").trim();
-    }
-
-    var minutesElapsed = (Date.now() - placed) / 60000;
+    var minutesElapsed = (Date.now() - order.placedAt) / 60000;
     var isPickup = String(order.deliveryType || "").trim().toLowerCase() === "pickup";
 
     if (minutesElapsed < 5) {
@@ -491,15 +525,26 @@
   }
 
   /**
+   * Formats an item's display label with optional size and add-ons,
+   * e.g. "Chicken Tikka Pizza (Large) + Extra Cheese".
+   */
+  function formatItemLabel(item) {
+    var label = item.size ? item.name + " (" + item.size + ")" : item.name;
+    if (item.addons && item.addons.length > 0) {
+      label += " + " + item.addons.join(", ");
+    }
+    return label;
+  }
+
+  /**
    * Builds the primary dish summary text shown on an order row.
-   * When an item has a size, shows "Name (Size)".
+   * When an item has a size or add-ons, shows them in the label.
    */
   function getOrderDishSummary(order) {
     if (!order.items || order.items.length === 0) {
       return "Order Items";
     }
-    var first = order.items[0];
-    var firstName = first.size ? first.name + " (" + first.size + ")" : first.name;
+    var firstName = formatItemLabel(order.items[0]);
     if (order.items.length === 1) {
       return firstName;
     }
@@ -688,11 +733,11 @@
     statusEl.className   = getStatusBadgeClass(displayStatus);
     statusEl.textContent = displayStatus;
 
-    // Items table — show "Name (Size)" when size is present
+    // Items table — show "Name (Size)" and add-ons when present
     itemsBodyEl.innerHTML = "";
     order.items.forEach(function (item) {
       var lineTotal = item.price * item.qty;
-      var displayName = item.size ? item.name + " (" + item.size + ")" : item.name;
+      var displayName = formatItemLabel(item);
 
       var tr = document.createElement("tr");
 

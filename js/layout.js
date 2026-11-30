@@ -237,6 +237,107 @@
   }
 
   /**
+   * Reads the active user session from localStorage or sessionStorage.
+   * Returns the parsed session object when valid, or null otherwise.
+   */
+  function getCurrentSession() {
+    var storages = [window.localStorage, window.sessionStorage];
+    for (var i = 0; i < storages.length; i += 1) {
+      try {
+        var raw = storages[i].getItem("cc_current_user");
+        if (!raw) {
+          continue;
+        }
+        var parsed = JSON.parse(raw);
+        if (parsed && typeof parsed === "object" && parsed.email) {
+          return parsed;
+        }
+      } catch (error) {
+        // Ignore storage access or JSON parse errors
+      }
+    }
+    return null;
+  }
+
+  /**
+   * Updates the shared header account button and dropdown menu when a user
+   * session is active. Safe to call multiple times (rebuilds menu items).
+   */
+  function syncHeaderAccountState(paths) {
+    var session = getCurrentSession();
+    if (!session) {
+      return;
+    }
+
+    var accountBtn = document.getElementById("ccAccountDropdown");
+    if (!accountBtn) {
+      return;
+    }
+
+    var dropdownWrapper = accountBtn.closest(".dropdown");
+    var menuEl = dropdownWrapper ? dropdownWrapper.querySelector(".dropdown-menu") : null;
+    if (!menuEl) {
+      return;
+    }
+
+    var firstName = typeof session.firstName === "string" && session.firstName.trim()
+      ? session.firstName.trim()
+      : String(session.fullName || "").trim().split(/\s+/)[0] || "Account";
+    var fullName = typeof session.fullName === "string" && session.fullName.trim()
+      ? session.fullName.trim()
+      : firstName;
+
+    // Update or insert the visible first-name label without replacing the icon
+    var existingNameSpan = accountBtn.querySelector(".cc-header-user-name");
+    if (existingNameSpan) {
+      existingNameSpan.textContent = firstName;
+    } else {
+      var nameSpan = document.createElement("span");
+      nameSpan.className = "cc-header-user-name";
+      nameSpan.textContent = firstName;
+      accountBtn.appendChild(nameSpan);
+    }
+
+    accountBtn.setAttribute("aria-label", "Account: " + fullName);
+    accountBtn.setAttribute("title", fullName);
+
+    // Rebuild dropdown items so repeated calls never duplicate entries
+    menuEl.innerHTML = "";
+
+    var userHeaderLi = document.createElement("li");
+    var userHeaderSpan = document.createElement("span");
+    userHeaderSpan.className = "dropdown-item-text fw-semibold cc-dropdown-user-label";
+    userHeaderSpan.textContent = fullName;
+    userHeaderLi.appendChild(userHeaderSpan);
+
+    var dividerLi = document.createElement("li");
+    dividerLi.innerHTML = '<hr class="dropdown-divider">';
+
+    var accountActive = isCurrentPage("account.html", paths.currentFile);
+    var myAccountLi = document.createElement("li");
+    var myAccountLink = document.createElement("a");
+    myAccountLink.className = "dropdown-item" + (accountActive ? " active" : "");
+    myAccountLink.href = paths.toPages + "account.html";
+    if (accountActive) {
+      myAccountLink.setAttribute("aria-current", "page");
+    }
+    myAccountLink.textContent = "My Account";
+    myAccountLi.appendChild(myAccountLink);
+
+    var logoutLi = document.createElement("li");
+    var logoutLink = document.createElement("a");
+    logoutLink.className = "dropdown-item cc-dropdown-logout";
+    logoutLink.href = paths.toPages + "login.html?logout=1";
+    logoutLink.textContent = "Logout";
+    logoutLi.appendChild(logoutLink);
+
+    menuEl.appendChild(userHeaderLi);
+    menuEl.appendChild(dividerLi);
+    menuEl.appendChild(myAccountLi);
+    menuEl.appendChild(logoutLi);
+  }
+
+  /**
    * Renders the shared header into #site-header.
    */
   function renderHeader() {
@@ -247,6 +348,7 @@
 
     var paths = getPathInfo();
     headerEl.innerHTML = buildHeaderHtml(paths);
+    syncHeaderAccountState(paths);
   }
 
   /**
