@@ -16,6 +16,9 @@ const ORDERS_LIST_KEY = "cc_orders";
 // localStorage key for the shared cart array (should be empty after checkout)
 const CART_STORAGE_KEY = "cc_cart";
 
+// Sales tax rate (5% of subtotal minus discount)
+const TAX_RATE = 0.05;
+
 // Minutes until the order moves from step 1 ("Placed") to step 2 ("Preparing")
 const PLACED_UNTIL = 5;
 
@@ -289,8 +292,9 @@ function showOrderDetails(order) {
   var addressLabelEl = document.getElementById("order-address-label");
   var addressEl = document.getElementById("order-address");
 
+  var subtotal = Number(order.subtotal || 0);
   if (subtotalEl) {
-    subtotalEl.textContent = formatPrice(order.subtotal || 0);
+    subtotalEl.textContent = formatPrice(subtotal);
   }
 
   var pickup = isPickupOrder(order);
@@ -305,11 +309,21 @@ function showOrderDetails(order) {
     }
   }
 
+  var discountAmount = Number(order.discount || 0);
+
+  // Tax rule: 5% applied to subtotal minus discount
+  var taxableAmount = subtotal - discountAmount;
+  if (taxableAmount < 0) {
+    taxableAmount = 0;
+  }
+  var taxAmount = (order.tax !== undefined && !isNaN(Number(order.tax)))
+    ? Number(order.tax)
+    : Math.round(taxableAmount * TAX_RATE);
+
   if (taxEl) {
-    taxEl.textContent = formatPrice(order.tax || 0);
+    taxEl.textContent = formatPrice(taxAmount);
   }
 
-  var discountAmount = Number(order.discount || 0);
   if (discountRow && discountEl) {
     if (discountAmount > 0) {
       discountEl.textContent = "- " + formatPrice(discountAmount);
@@ -319,8 +333,13 @@ function showOrderDetails(order) {
     }
   }
 
+  // Total rule: Subtotal - Discount + Delivery Fee + Tax
+  var totalAmount = (order.total !== undefined && !isNaN(Number(order.total)))
+    ? Number(order.total)
+    : (subtotal - discountAmount + fee + taxAmount);
+
   if (totalEl) {
-    totalEl.textContent = formatPrice(order.total || 0);
+    totalEl.textContent = formatPrice(totalAmount);
   }
 
   if (paymentEl) {

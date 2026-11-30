@@ -177,18 +177,31 @@
   border-color: var(--cc-sage);
 }
 
+/* Reserved feedback message line so showing/hiding validation never moves elements below */
+.field-message {
+  min-height: 1.5em;
+  margin-top: 0.35rem;
+}
+
 .error-text {
   color: var(--cc-terracotta);
   font-size: 0.85rem;
   font-weight: 500;
-  margin: 0.35rem 0 0;
+  margin: 0;
+  line-height: 1.5;
 }
 
 .valid-text {
   color: var(--cc-sage);
   font-size: 0.85rem;
   font-weight: 500;
-  margin: 0.35rem 0 0;
+  margin: 0;
+  line-height: 1.5;
+}
+
+.order-save-error {
+  margin-top: 0.75rem;
+  text-align: center;
 }
 
 /* Payment Method & Delivery Type Radio Groups */
