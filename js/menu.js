@@ -16,6 +16,7 @@
   ];
 
   var EMPTY_MESSAGE = "No dishes found. Try another word or choose All.";
+  var MAX_QTY = 10;
 
   var activeCategory = "All";
   var searchQuery = "";
@@ -243,9 +244,10 @@
   var cartToastTimer = null;
 
   /**
-   * Shows a brief pop-up notification confirming the item was added to the cart.
+   * Shows a brief pop-up notification confirming the item was added to the cart,
+   * or a custom status message (such as a quantity limit notice).
    */
-  function showCartToast(itemName) {
+  function showCartToast(itemName, customMessage) {
     var toast = document.getElementById("cc-menu-cart-toast");
     if (!toast) {
       toast = document.createElement("div");
@@ -256,7 +258,7 @@
       document.body.appendChild(toast);
     }
 
-    toast.textContent = itemName + " has been successfully added to cart.";
+    toast.textContent = customMessage || (itemName + " has been successfully added to cart.");
     toast.classList.add("is-visible");
 
     if (cartToastTimer) {
@@ -268,8 +270,15 @@
   }
 
   /**
+   * Normalizes a cart item size so null, undefined, and "" match consistently.
+   */
+  function normalizeSize(size) {
+    return typeof size === "string" && size.trim() !== "" ? size.trim() : null;
+  }
+
+  /**
    * Adds the default configuration of a menu item to localStorage ("cc_cart")
-   * and updates the navbar cart badge.
+   * and updates the navbar cart badge, enforcing MAX_QTY per configuration.
    */
   function addDefaultItemToCart(item) {
     var isPizza = Boolean(item.sizes);
@@ -289,24 +298,36 @@
       cart = [];
     }
 
-    var matched = false;
+    var matchingIndices = [];
+    var existingTotal = 0;
     for (var i = 0; i < cart.length; i += 1) {
       var line = cart[i];
-      var lineSize = line.size !== undefined ? line.size : null;
+      var lineSize = normalizeSize(line.size);
       var lineAddons = Array.isArray(line.addons) ? line.addons : [];
       if (line.id === item.id && lineSize === defaultSize && lineAddons.length === 0) {
         var existingQty = Number(line.quantity !== undefined ? line.quantity : line.qty);
-        line.quantity = (isNaN(existingQty) || existingQty < 1 ? 0 : existingQty) + 1;
-        line.unitPrice = defaultPrice;
-        if (!line.image && item.image) {
-          line.image = item.image;
-        }
-        matched = true;
-        break;
+        var cleanQty = isNaN(existingQty) || existingQty < 1 ? 0 : existingQty;
+        existingTotal += cleanQty;
+        matchingIndices.push(i);
       }
     }
 
-    if (!matched) {
+    if (existingTotal + 1 > MAX_QTY) {
+      return {
+        added: false,
+        existingQty: existingTotal,
+        remaining: Math.max(0, MAX_QTY - existingTotal)
+      };
+    }
+
+    if (matchingIndices.length > 0) {
+      var primaryLine = cart[matchingIndices[0]];
+      primaryLine.quantity = existingTotal + 1;
+      primaryLine.unitPrice = defaultPrice;
+      if (!primaryLine.image && item.image) {
+        primaryLine.image = item.image;
+      }
+    } else {
       cart.push({
         id: item.id,
         name: item.name,
@@ -327,6 +348,8 @@
     if (typeof window.ccUpdateCartBadge === "function") {
       window.ccUpdateCartBadge();
     }
+
+    return { added: true };
   }
 
   /**
@@ -362,9 +385,19 @@
     var actionsRow = document.createElement("div");
     actionsRow.className = "cc-menu-card-actions";
 
+    var detailParams = new URLSearchParams();
+    detailParams.set("id", item.id);
+    if (activeCategory && activeCategory !== "All") {
+      detailParams.set("category", activeCategory);
+    }
+    var rawSearch = searchInput ? searchInput.value.trim() : searchQuery;
+    if (rawSearch) {
+      detailParams.set("q", rawSearch);
+    }
+
     var detailsLink = document.createElement("a");
     detailsLink.className = "btn btn-cc-secondary cc-view-details-btn";
-    detailsLink.href = "dish-details.html?id=" + encodeURIComponent(item.id);
+    detailsLink.href = "dish-details.html?" + detailParams.toString();
     detailsLink.textContent = "View Details";
 
     var addBtn = document.createElement("button");
@@ -373,7 +406,14 @@
     addBtn.textContent = "+";
     addBtn.setAttribute("aria-label", "Add " + item.name + " to cart");
     addBtn.addEventListener("click", function () {
-      addDefaultItemToCart(item);
+      var result = addDefaultItemToCart(item);
+      if (!result.added) {
+        showCartToast(
+          item.name,
+          "Maximum of " + MAX_QTY + " reached for " + item.name + ". " + result.remaining + " more can be added."
+        );
+        return;
+      }
       showCartToast(item.name);
       addBtn.textContent = "✓";
       addBtn.classList.add("is-added");
@@ -468,30 +508,53 @@
   }
 
   /**
-   * Activates a category filter when a valid ?category= query parameter is present.
+   * Restores category filter and search query from URL parameters (?category=...&q=...).
    */
-  function applyCategoryFromUrl() {
+  function applyStateFromUrl() {
     var params = new URLSearchParams(window.location.search);
     var cat = params.get("category");
-    if (!cat) {
-      return;
+    if (cat) {
+      var normalized = cat.trim().toLowerCase();
+      var valid = ["burgers", "pizza", "pasta", "sides", "drinks"];
+      var match = valid.find(function (v) {
+        return v === normalized;
+      });
+      if (match) {
+        var proper = match.charAt(0).toUpperCase() + match.slice(1);
+        var btn = filterButtons.find(function (b) {
+          return b.getAttribute("data-category") === proper;
+        });
+        if (btn) {
+          activeCategory = proper;
+        }
+      }
     }
 
-    var normalized = cat.trim().toLowerCase();
-    var valid = ["burgers", "pizza", "pasta", "sides", "drinks"];
-    var match = valid.find(function (v) {
-      return v === normalized;
-    });
-    if (!match) {
-      return;
+    var queryParam = params.get("q");
+    if (queryParam && searchInput) {
+      searchInput.value = queryParam;
+      searchQuery = normalizeText(queryParam);
     }
+  }
 
-    var proper = match.charAt(0).toUpperCase() + match.slice(1);
-    var btn = filterButtons.find(function (b) {
-      return b.getAttribute("data-category") === proper;
-    });
-    if (btn) {
-      activeCategory = proper;
+  /**
+   * Keeps the current category and search query in the URL without reloading.
+   */
+  function syncUrlState() {
+    var params = new URLSearchParams();
+    if (activeCategory && activeCategory !== "All") {
+      params.set("category", activeCategory);
+    }
+    var rawSearch = searchInput ? searchInput.value.trim() : "";
+    if (rawSearch) {
+      params.set("q", rawSearch);
+    }
+    var queryStr = params.toString();
+    var newUrl = window.location.pathname + (queryStr ? "?" + queryStr : "");
+    try {
+      window.history.replaceState(null, "", newUrl);
+    } catch (error) {
+      // Ignore history errors in restricted contexts
     }
   }
 
@@ -513,6 +576,7 @@
   if (searchInput) {
     searchInput.addEventListener("input", function () {
       searchQuery = normalizeText(searchInput.value);
+      syncUrlState();
       renderMenu();
     });
   }
@@ -525,11 +589,12 @@
       }
       activeCategory = selected;
       updateFilterButtons();
+      syncUrlState();
       renderMenu();
     });
   });
 
-  applyCategoryFromUrl();
+  applyStateFromUrl();
   updateFilterButtons();
   renderMenu();
 })();

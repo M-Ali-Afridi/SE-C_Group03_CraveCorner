@@ -85,6 +85,40 @@
   }
 
   /**
+   * Returns URLSearchParams containing any preserved menu filter state (category, q).
+   */
+  function getMenuContextParams() {
+    var current = new URLSearchParams(window.location.search);
+    var context = new URLSearchParams();
+    var category = current.get("category");
+    var q = current.get("q");
+    if (category && category.trim() !== "") {
+      context.set("category", category.trim());
+    }
+    if (q && q.trim() !== "") {
+      context.set("q", q);
+    }
+    return context;
+  }
+
+  /**
+   * Builds the "Back to Menu" URL, preserving category and search if present.
+   */
+  function buildMenuBackUrl() {
+    var queryStr = getMenuContextParams().toString();
+    return queryStr ? "menu.html?" + queryStr : "menu.html";
+  }
+
+  /**
+   * Builds a dish-details URL while forwarding any preserved menu filter state.
+   */
+  function buildDishDetailUrl(id) {
+    var params = getMenuContextParams();
+    params.set("id", id);
+    return "dish-details.html?" + params.toString();
+  }
+
+  /**
    * Safely reads a JSON array from localStorage; returns [] if missing or invalid.
    */
   function readJsonArray(key) {
@@ -149,7 +183,7 @@
     message.textContent = "Sorry, we could not find that dish.";
 
     var backBtn = document.createElement("a");
-    backBtn.href = "menu.html";
+    backBtn.href = buildMenuBackUrl();
     backBtn.className = "btn btn-cc-primary";
     backBtn.textContent = "Back to Menu";
 
@@ -259,7 +293,7 @@
     col.className = "col-12 col-sm-6 col-lg-3";
 
     var linkCard = document.createElement("a");
-    linkCard.href = "dish-details.html?id=" + encodeURIComponent(item.id);
+    linkCard.href = buildDishDetailUrl(item.id);
     linkCard.className = "cc-card cc-small-card h-100";
 
     var cardBody = document.createElement("div");
@@ -353,11 +387,36 @@
   }
 
   /**
-   * Checks whether two string arrays contain the exact same add-ons.
+   * Normalizes a cart item size so null, undefined, and "" match consistently.
+   */
+  function normalizeSize(size) {
+    return typeof size === "string" && size.trim() !== "" ? size.trim() : null;
+  }
+
+  /**
+   * Normalizes and sorts an add-on list for order-independent comparison.
+   */
+  function normalizeAddons(list) {
+    if (!Array.isArray(list)) {
+      return [];
+    }
+    return list
+      .map(function (entry) {
+        return String(entry || "").trim();
+      })
+      .filter(function (entry) {
+        return entry !== "";
+      })
+      .sort();
+  }
+
+  /**
+   * Checks whether two string arrays contain the exact same add-ons,
+   * regardless of selection order.
    */
   function haveSameAddons(listA, listB) {
-    var a = Array.isArray(listA) ? listA.slice().sort() : [];
-    var b = Array.isArray(listB) ? listB.slice().sort() : [];
+    var a = normalizeAddons(listA);
+    var b = normalizeAddons(listB);
 
     if (a.length !== b.length) {
       return false;
@@ -372,34 +431,49 @@
 
   /**
    * Adds the selected dish configuration to localStorage key "cc_cart".
-   * Merges quantity if a line with the same id, size, and addons already exists.
+   * Counts existing quantity for the same id, size, and addons, and enforces
+   * MAX_QTY (10) across the total cart quantity for that configuration.
    */
   function addItemToCart(newItem) {
     var cart = readJsonArray(CART_KEY).filter(function (entry) {
       return entry && typeof entry === "object" && typeof entry.id === "string";
     });
 
-    var matched = false;
+    var newSize = normalizeSize(newItem.size);
+    var matchingIndices = [];
+    var existingTotal = 0;
+
     for (var i = 0; i < cart.length; i += 1) {
       var line = cart[i];
-      var lineSize = line.size !== undefined ? line.size : null;
+      var lineSize = normalizeSize(line.size);
       if (
         line.id === newItem.id &&
-        lineSize === newItem.size &&
+        lineSize === newSize &&
         haveSameAddons(line.addons, newItem.addons)
       ) {
         var existingQty = Number(line.quantity !== undefined ? line.quantity : line.qty);
-        line.quantity = (isNaN(existingQty) || existingQty < 1 ? 0 : existingQty) + newItem.quantity;
-        line.unitPrice = newItem.unitPrice;
-        if (!line.image && newItem.image) {
-          line.image = newItem.image;
-        }
-        matched = true;
-        break;
+        var cleanQty = isNaN(existingQty) || existingQty < 1 ? 0 : existingQty;
+        existingTotal += cleanQty;
+        matchingIndices.push(i);
       }
     }
 
-    if (!matched) {
+    if (existingTotal + newItem.quantity > MAX_QTY) {
+      return {
+        added: false,
+        existingQty: existingTotal,
+        remaining: Math.max(0, MAX_QTY - existingTotal)
+      };
+    }
+
+    if (matchingIndices.length > 0) {
+      var primaryLine = cart[matchingIndices[0]];
+      primaryLine.quantity = existingTotal + newItem.quantity;
+      primaryLine.unitPrice = newItem.unitPrice;
+      if (!primaryLine.image && newItem.image) {
+        primaryLine.image = newItem.image;
+      }
+    } else {
       cart.push(newItem);
     }
 
@@ -408,6 +482,11 @@
     if (typeof window.ccUpdateCartBadge === "function") {
       window.ccUpdateCartBadge();
     }
+
+    return {
+      added: true,
+      newTotal: existingTotal + newItem.quantity
+    };
   }
 
   /**
@@ -427,7 +506,7 @@
     backWrap.className = "mb-4";
 
     var backLink = document.createElement("a");
-    backLink.href = "menu.html";
+    backLink.href = buildMenuBackUrl();
     backLink.className = "btn btn-cc-secondary cc-back-link";
     backLink.textContent = "Back to Menu";
     backWrap.appendChild(backLink);
@@ -776,18 +855,33 @@
       updateTotals();
     }
 
+    function clearCartFeedback() {
+      cartFeedback.textContent = "";
+      cartFeedback.classList.add("d-none");
+      cartFeedback.classList.remove("cc-alert-error");
+      cartFeedback.classList.add("cc-alert-success");
+      cartFeedback.setAttribute("role", "status");
+    }
+
     // Option change listeners
     sizeRadios.forEach(function (radio) {
-      radio.addEventListener("change", updateTotals);
+      radio.addEventListener("change", function () {
+        clearCartFeedback();
+        updateTotals();
+      });
     });
 
     addonCheckboxes.forEach(function (checkbox) {
-      checkbox.addEventListener("change", updateTotals);
+      checkbox.addEventListener("change", function () {
+        clearCartFeedback();
+        updateTotals();
+      });
     });
 
     // Stepper buttons
     minusBtn.addEventListener("click", function () {
       clearQtyError();
+      clearCartFeedback();
       if (currentQty > MIN_QTY) {
         currentQty -= 1;
       }
@@ -797,6 +891,7 @@
 
     plusBtn.addEventListener("click", function () {
       clearQtyError();
+      clearCartFeedback();
       if (currentQty < MAX_QTY) {
         currentQty += 1;
       }
@@ -805,6 +900,7 @@
     });
 
     qtyInput.addEventListener("input", function () {
+      clearCartFeedback();
       validateQuantity(true);
     });
 
@@ -822,7 +918,7 @@
       var pricing = getCurrentPricing();
 
       var dishImage = typeof getDishImageUrl === "function" ? getDishImageUrl(dish).replace(/^\.\.\//, "") : "";
-      addItemToCart({
+      var result = addItemToCart({
         id: dish.id,
         name: dish.name,
         size: isPizza ? selectedSize : null,
@@ -832,8 +928,26 @@
         image: dishImage
       });
 
+      if (!result.added) {
+        cartFeedback.classList.remove("cc-alert-success", "d-none");
+        cartFeedback.classList.add("cc-alert-error");
+        cartFeedback.setAttribute("role", "alert");
+        if (result.remaining === 0) {
+          cartFeedback.textContent =
+            "Maximum of " + MAX_QTY + " reached for this configuration (" +
+            result.existingQty + " already in cart). 0 more can be added.";
+        } else {
+          cartFeedback.textContent =
+            "You already have " + result.existingQty + " of this configuration in your cart. Only " +
+            result.remaining + " more can be added (maximum " + MAX_QTY + ").";
+        }
+        return;
+      }
+
+      cartFeedback.classList.remove("cc-alert-error", "d-none");
+      cartFeedback.classList.add("cc-alert-success");
+      cartFeedback.setAttribute("role", "status");
       cartFeedback.textContent = "Added " + currentQty + " x " + dish.name + " to your cart.";
-      cartFeedback.classList.remove("d-none");
     });
 
     updateTotals();
