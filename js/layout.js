@@ -161,7 +161,7 @@
             "</span>" +
             "<span>Crave Corner</span>" +
           "</a>" +
-          '<div class="d-flex align-items-center gap-1 order-lg-3">' +
+          '<div class="d-flex align-items-center gap-1 order-lg-3 cc-header-actions">' +
             '<a class="cc-icon-btn cc-heart-btn' + (favActive ? " active" : "") + '" ' +
               'href="' + paths.toPages + 'favorites.html" aria-label="Favourites" title="Favourites"' +
               (favActive ? ' aria-current="page"' : "") + ">" +
