@@ -60,8 +60,5 @@ All 10 participants completed their assigned paper-prototype tasks. Average scor
 
 [Paper prototypes](docs/prototype-photos/) · [Feedback session photos](docs/feedback-photos/) · [Antigravity CLI session logs](docs/ai-logs/)
 
-## Running locally
 
-From the repository folder, run `python -m http.server 8000` and open `http://localhost:8000/`. To try an order, choose **Chicken Tikka Pizza**, change its size, add **Extra Cheese** and compare the delivery and pickup totals at checkout.
 
-The site uses HTML5, CSS3, Bootstrap 5.3 and vanilla JavaScript. The menu reads from [the shared dish catalogue](js/menu-data.js). Accounts, favourites, carts and order history use browser storage. We generated the 48 dish images with Canva and credit Canva in the site footer.
