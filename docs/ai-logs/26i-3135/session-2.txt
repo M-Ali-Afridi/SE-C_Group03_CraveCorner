@@ -1,0 +1,90 @@
+
+
+
+────────────────────────────────────────────────────────────
+> I am building the Menu page for "Crave Corner", a restaurant ordering website, using only HTML5, CSS3, Bootstrap 5
+  and vanilla JavaScript (no other frameworks or libraries, no jQuery). Read index.html, css/style.css and js/layout.js
+  first and follow the same page structure, Bootstrap CDN links, Google Fonts, shared header and footer placeholders,
+  script order, colour variables and existing classes (such as cc-card, cc-input, btn-cc-primary, btn-cc-secondary,
+  cc-price). Do not modify index.html, css/style.css or js/layout.js, and do not add anything that is not listed here
+  (no cart, no add-to-cart buttons, no images, no deals, no extra sections, no new libraries or fonts). (1) Create
+  js/menu-data.js containing one global const array named MENU_ITEMS with exactly 48 objects, in the order given below,
+  copying every name exactly. Each object has: id (the lowercase name with brackets and punctuation removed and spaces
+  replaced by hyphens, for example crave-zinger-burger or pepsi-345-ml), name, category (one of Burgers, Pizza, Pasta,
+  Sides, Drinks), and either price (a number, for every non-pizza item) or sizes (an object with numeric small, medium
+  and large values, for pizza items only). Data, all prices in PKR. BURGERS: Crave Zinger Burger 749; Double Zinger
+  Stacker 1099; Crunch Chicken Burger 649; Smoky BBQ Beef Burger 949; Cheesy Lava Burger 899; Fiery Inferno Burger 849;
+  Mushroom Swiss Beef Burger 1049; Crispy Fish Fillet Burger 799; Garden Veggie Burger 599; Crave Tower Burger 1399.
+  PIZZA (small/medium/large): Chicken Tikka Pizza 850/1450/1950; Chicken Fajita Pizza 850/1450/1950; Crown Crust Pizza
+  1050/1750/2350; Behari Kebab Pizza 900/1550/2050; Pepperoni Feast Pizza 950/1600/2150; BBQ Chicken Ranch Pizza
+  900/1550/2050; Malai Boti Pizza 950/1600/2150; Four Cheese Pizza 1000/1700/2250; Classic Margherita Pizza
+  650/1100/1500; Veggie Supreme Pizza 750/1250/1700. PASTA: Creamy Chicken Alfredo 899; Chicken Tikka Pasta 849; Penne
+  Arrabbiata 749; Baked Lasagna 999; Baked Mac and Cheese 799; Spaghetti Bolognese 949; Mushroom Fettuccine 899;
+  Crunchy Chicken Pasta Bowl 999. SIDES: Regular Fries 249; Peri Peri Fries 329; Loaded Cheese Fries 499; Crispy Wings
+  (6 pcs) 649; Chicken Nuggets (6 pcs) 449; Onion Rings 349; Garlic Bread with Cheese 399; Mozzarella Sticks (5 pcs)
+  549; Dynamite Chicken Bites 599; Creamy Coleslaw 179. DRINKS: Pepsi (345 ml) 150; 7UP (345 ml) 150; Mirinda (345 ml)
+  150; Pepsi Family Bottle (1.5 L) 290; Mineral Water (500 ml) 100; Mint Margarita 349; Strawberry Lemonade 379; Mango
+  Shake 449; Oreo Milkshake 499; Cold Coffee 449. (2) Create pages/menu.html with the same head and script structure as
+  index.html but using ../ paths, loading ../css/style.css and ../css/menu.css, and at the end of the body, in this
+  order: the Bootstrap bundle, ../js/layout.js, ../js/menu-data.js, ../js/menu.js. Inside <main class="container py-5">
+  put: an h1 "Explore Our Menu"; a search input with a label (visually hidden is fine) and the placeholder "Search any
+  dish, e.g. chicken, cheese or mango"; a filter bar of six real button elements in this order: All, Burgers, Pizza,
+  Pasta, Sides, Drinks; and an empty results container where all dish cards are rendered by JavaScript. No dish is
+  typed into the HTML. (3) Create js/menu.js in vanilla JavaScript that renders the cards from MENU_ITEMS. Each card is
+  an article using the cc-card style, with the dish name as a heading, its category as small text and its price
+  formatted like Rs. 1,099 with thousands separators. For pizza show the three sizes with their prices, labelled Small
+  (7 inch), Medium (10 inch) and Large (13 inch). Layout with the Bootstrap grid: 1 column on mobile, 2 on tablets and
+  3 on desktop. (4) Search: filters as the user types, ignores upper or lower case and extra spaces, and matches the
+  dish name or the category. (5) Filter bar: All shows everything; each other button shows only that category; the
+  active button is visually highlighted using the existing colour variables and has aria-pressed set correctly; search
+  and category filter work together (a dish must match both), and changing one keeps the other. (6) Empty state: when
+  nothing matches, show the friendly message "No dishes found. Try another word or choose All." in place of the cards.
+  (7) Create css/menu.css for page-specific styles only, using the CSS colour variables from css/style.css and never
+  hardcoded colours. (8) Use semantic HTML, visible focus states, a results region with aria-live="polite", and a
+  layout that works on desktop and mobile. The Menu link in the shared header should show as the current page. Use
+  relative paths only
+
+● Explored 1 file (index.html) (ctrl+o to expand)
+
+  I have created the four menu files (js/menu-data.js, css/menu.css, pages/menu.html, and js/menu.js) and started a
+  verification script to validate the 48 menu entries, CSS variable usage, and HTML structure. Waiting for the check
+  to complete.
+
+▸ Thought for 4s, 182 tokens
+  Absence of node in the environment halts typical execution checks. Inspection of changed files confirms isolation...
+
+  The Crave Corner Menu page has been created using HTML5, CSS3, Bootstrap 5, and vanilla JavaScript, leaving
+  index.html, css/style.css, and js/layout.js untouched.
+
+  Files Created
+
+  • js/menu-data.js: Defines the global const MENU_ITEMS array with all 48 items in the exact requested order (10
+  Burgers, 10 Pizza with numeric sizes: { small, medium, large }, 8 Pasta, 10 Sides, and 10 Drinks), using hyphenated
+  lowercase id values without brackets or punctuation.
+  • pages/menu.html: Follows the same structure, Google Fonts, Bootstrap 5 CDN links, and shared #site-header /
+  #site-footer placeholders as index.html using relative ../ paths. Inside <main class="container py-5">, includes
+  the <h1>Explore Our Menu</h1>, a search form with a visually hidden <label> and .cc-input search box, the six
+  category <button> elements (All, Burgers, Pizza, Pasta, Sides, Drinks), an empty #menu-results grid container with
+  aria-live="polite", and scripts in the requested order (Bootstrap bundle, ../js/layout.js, ../js/menu-data.js, ..
+  /js/menu.js).
+  • js/menu.js: Renders <article class="cc-card ..."> cards into a Bootstrap responsive grid (col-12 col-md-6 col-lg-
+  4), formats prices as Rs. 1,099, lists pizza sizes as Small (7 inch), Medium (10 inch), and Large (13 inch), runs
+  case- and extra-whitespace-insensitive live search across dish name and category combined with the active category
+  filter (aria-pressed and .btn-cc-primary/.btn-cc-secondary toggles), and renders "No dishes found. Try another word
+  or choose All." when no dishes match.
+  • css/menu.css: Adds page-specific layout, card, pizza-size list, active filter, empty-state, and :focus-visible
+  styles using only CSS variables from css/style.css.
+
+  Verification
+
+  • git status --short confirmed only the four new files were added (css/menu.css, js/menu-data.js, js/menu.js,
+  pages/menu.html).
+  • A PowerShell validation script verified that js/menu-data.js contains 48 item entries, css/menu.css contains no
+  hardcoded hex/rgb/hsl colours, and pages/menu.html has the expected heading, search placeholder, aria-live="polite"
+  region, and script order. (Browser rendering/DOM interaction was not executed in a live browser because node is not
+  installed and no headless browser test was run.)
+
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+>
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+? for shortcuts                                                                        auto · Gemini 4 Hydrogen · mediu

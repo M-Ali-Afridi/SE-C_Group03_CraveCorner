@@ -1,0 +1,208 @@
+
+────────────────────────────────────────────────────────────
+> You are joining an existing project with no memory of earlier sessions, so first read the context below, then read
+  the files, then do the work. PROJECT: "Crave Corner" is a multi-page restaurant ordering website for a university
+  course project (a fictional restaurant in Islamabad, prices in PKR), built only with HTML5, CSS3, Bootstrap 5.3 from
+  the jsDelivr CDN and vanilla JavaScript (no other frameworks or libraries, no jQuery, no build tools). I am the
+  student who owns the Home, Menu and Dish Details pages, and I am on my own git branch. CURRENT FILES: index.html
+  (placeholder home page); pages/menu.html with css/menu.css and js/menu.js (menu page with search, category filter
+  buttons, dish cards rendered by JavaScript, a favourite heart button in the top-right corner of every card that saves
+  dish ids to localStorage key cc_favorites, and a View Details button); pages/dish-details.html with
+  css/dish-details.css and js/dish-details.js (reads ?id=<dish id>, shows sizes, add-ons, quantity, a live total, Add
+  to Cart saving to localStorage key cc_cart, a Recently viewed row and a You may also like row); shared files
+  css/style.css (colour variables and classes such as cc-card, btn-cc-primary, btn-cc-secondary, cc-price) and
+  js/layout.js (injects the shared header and footer); js/menu-data.js (a global const MENU_ITEMS with 48 dishes, each
+  with id, name, category, and price or sizes; the categories are Burgers, Pizza, Pasta, Sides and Drinks);
+  images/menu/ should hold 48 optimized 800x600 .webp photos named after the dish: the dish name in lowercase with
+  every run of non-letters and non-digits replaced by one hyphen and no leading or trailing hyphen, for example "Crave
+  Zinger Burger" is crave-zinger-burger.webp, "Pepsi (345 ml)" is pepsi-345-ml.webp and "7UP (345 ml)" is
+  7up-345-ml.webp. THE PROBLEM: the dish photos do not appear anywhere. The Dish Details page still shows a placeholder
+  saying "dish image coming soon", and the Menu cards have no photos. Earlier AI sessions reported success but the
+  changes were never saved to disk, so do not trust any claim of earlier work. YOUR TASK, in this order: (0) Run git
+  status and git diff --stat to see what exists and any partial earlier edits, then list images/menu and count the
+  .webp files; if there are not exactly 48, stop and tell me what you found. Read all the files listed above completely
+  before editing. (1) In js/menu-data.js add (or fix, if it already exists, and make sure there is exactly one copy) a
+  global function getDishImageUrl(item) that returns the photo URL for a dish: the folder images/menu/ plus the
+  dish-name slug described above plus .webp, with the prefix "../" added when window.location.pathname contains
+  "/pages/", so it works from both the site root and the pages/ folder. Do not add an image field to the 48 data
+  objects and do not change any other data. (2) Menu cards, in js/menu.js and css/menu.css: show the photo at the very
+  top of every dish card using an img with src from getDishImageUrl(item), edge to edge, 4:3 aspect ratio, width and
+  height attributes 800 and 600, object-fit cover, rounded top corners, loading="lazy", decoding="async" and alt text
+  "Photo of <dish name>", restructuring the card so the image sits flush at the top and the text keeps its padding
+  below it. The favourite heart stays in the top-right corner of the card, now on top of the photo, with a round
+  background using the white colour variable so it is visible on every photo, and its hover, focus, toggle and aria
+  behaviour must not change. If an image fails to load, an onerror handler must call console.warn("Image not found: " +
+  the failed URL) and swap in a same-size placeholder box (dish name on a cream background, using the colour variables)
+  so there is no broken-image icon and no layout shift. (3) Dish Details, in js/dish-details.js and
+  css/dish-details.css (and pages/dish-details.html only if needed): find the "dish image coming soon" placeholder
+  (search all three files for "coming soon", "placeholder" and "image") and replace it with the real photo using
+  getDishImageUrl(dish): large, 4:3, object-fit cover, rounded corners, a thin border using the colour variables, alt
+  text "Photo of <dish name>", no lazy loading, and on mobile it sits above the dish details; if it fails to load, use
+  the same onerror warning and fall back to a placeholder block that no longer contains the words "coming soon". Also
+  add a small 4:3 thumbnail (loading="lazy", alt text equal to the dish name, same onerror fallback) at the top of
+  every card in the Recently viewed and You may also like rows, keeping their links and text. (4) In js/layout.js
+  change only the footer bottom line to "© 2026 Crave Corner · Images on this website were generated using [TOOL NAME]"
+  and change nothing else in that file. (5) Do not modify index.html, css/style.css, pages/menu.html or any image.
+  Search, category filters, empty states, favourites, sizes, add-ons, quantity, the live total, Add to Cart, recently
+  viewed logic and the error state must keep working exactly as before. Use only the CSS colour variables, never
+  hardcoded colours, and keep the code simple and well commented so a student can explain it. Do not leave temporary
+  files in the project. VERIFY BEFORE YOU REPORT: after editing, re-read each changed file from disk and run git diff
+  --stat to prove the edits were saved; compute the slug of every dish in MENU_ITEMS and confirm that the file exists
+  in images/menu/ for all 48. Then reply with: the URL getDishImageUrl returns for "Crave Zinger Burger" when the page
+  is pages/menu.html, the number of dishes whose file exists (must be 48), the function in js/menu.js and the function
+  in js/dish-details.js that create the photo, and the git diff --stat output. Do not say it is done unless the diff
+  shows the changes.
+
+○ Thought for 3m 0s (Target scripts lack a reliable execution environment check for modern syntax compatibility. Ma...)
+● Ran (git status; git diff --stat; Get-ChildItem -Path images/menu)
+● Explored 10 files (index.html, menu.html, menu.css, +7)
+… 27 more actions (9 reads, 9 edits, 9 commands: 2 failed) …
+● Explored 1 file (dish-details.js)
+● Ran (Select-String -Path js/menu-data.js -Pattern 'name: "([^"]+)"' -AllMatches | ForEach-Ob...) (ctrl+o to expand)
+
+  The dish photos have been wired into the Menu and Dish Details pages, and all 6 modified files were re-read from
+  disk to confirm the changes are saved.
+
+  Summary of Changes
+
+  • js/menu-data.js:66-87: Added a single global getDishImageUrl(item) helper that computes the lowercase hyphenated
+  slug from item.name and prepends ../ when window.location.pathname contains "/pages/". No image fields or other
+  edits were made to MENU_ITEMS.
+  • js/menu.js:195-290 & css/menu.css:42-140: Restructured menu cards so createDishImage(item) renders an edge-to-
+  edge 4:3 <img> (width="800", height="600", loading="lazy", decoding="async", object-fit: cover, rounded top corners,
+  alt="Photo of <dish name>") flush at the top, with .cc-menu-card-body keeping padding below, .cc-fav-btn positioned
+  over the photo with var(--cc-white) background, and an onerror handler calling console.warn("Image not found: " +
+  imageUrl) and swapping in .cc-menu-img-placeholder.
+  • js/dish-details.js:160-288 & css/dish-details.css:12-61: Replaced the "Dish photo coming soon" block with
+  createDishPhoto(dish) (eagerly loaded 4:3 image, rounded corners, var(--cc-border), alt="Photo of <dish name>",
+  sitting above details on mobile, with onerror warning and .cc-photo-fallback without "coming soon"). Added 4:3
+  lazy-loaded thumbnails via createSmallThumbnail(item) (alt equal to dish name, same onerror warning and cream
+  fallback) at the top of Recently viewed and You may also like cards.
+  • js/layout.js:234: Updated only the footer bottom line to © 2026 Crave Corner · Images on this website were
+  generated using Canva.
+
+  Requested Verification Details
+
+  • URL getDishImageUrl returns for "Crave Zinger Burger" on pages/menu.html: ../images/menu/crave-zinger-burger.webp
+  (inferred from getDishImageUrl logic when window.location.pathname contains "/pages/"; checked via PowerShell slug
+  verification rather than a browser/Node runtime, as node is not installed in this environment).
+  • Number of dishes whose .webp file exists in images/menu/: 48 (all 48 items in MENU_ITEMS matched existing .webp
+  files in images/menu/).
+  • Functions that create the photo:
+      • In js/menu.js:215-241: createDishImage
+      • In js/dish-details.js:218-251: createDishPhoto (for the main photo) and createSmallThumbnail (for Recently
+      viewed / You may also like thumbnails), both using createImageWithFallback
+  • Additional checks: Select-String found zero "coming soon" matches across pages/dish-details.html,
+  css/dish-details.css, and js/dish-details.js, and zero hardcoded hex/rgb()/rgba()/hsl() colours in css/menu.css or
+  css/dish-details.css. Interactive browser rendering was not run from the terminal.
+
+  git diff --stat
+
+     css/dish-details.css |  82 +++++++++++++++++++++++++++------
+     css/menu.css         |  60 ++++++++++++++++++++++--
+     js/dish-details.js   | 128 +++++++++++++++++++++++++++++++++++++++++----------
+     js/layout.js         |   2 +-
+     js/menu-data.js      |  23 +++++++++
+     js/menu.js           |  58 ++++++++++++++++++++++-
+     6 files changed, 307 insertions(+), 46 deletions(-)
+
+────────────────────────────────────────────────────────────
+> In the main branch, there are 2 pages: Cart and Favourite
+  Both of them are linked to Menu and Dish details
+  I want you to now also link the same images so they can correspondingly appear in favourites and add to cart area
+  where they are supposed to appear instead of only the food name appearing and their price and a placeholder where the
+  image is supposed to be. im counting on you bro
+
+○ Thought for 57.4s (Git history reveals the user committed the menu image updates and cart link integrations direc...)
+● Explored 6 files (cart.html, cart.css, cart.js, +3)
+● Ran (Select-String -Path js/*.js -Pattern "cc_cart|cc_favorites" -CaseSensitive:$false)
+● Edited 5 files (cart.html, cart.js, favorites.css, +2)
+● Explored 5 files (cart.html, cart.js, favorites.css, +2)
+● Ran 3 commands (+2 · git show --stat 6b9fde1 2426c4a) (ctrl+o to expand)
+
+  Dish photos are now linked across both Favourites and Cart (including items added from Menu, Dish Details,
+  Favourites, and Cart's sample items).
+
+  Changes Made
+
+  • Favourites (js/favorites.js:200-268, css/favorites.css:51-87):
+      • Replaced the fork-and-knife SVG placeholder in buildFavCard(dish) with createFavImage(dish), which uses
+      getDishImageUrl(dish) from js/menu-data.js:70-87 to render a 4:3 lazy-loaded dish photo (.cc-fav-img-wrap / .
+      cc-fav-img) with alt="Photo of <dish name>".
+      • Added an onerror fallback (console.warn("Image not found: " + imageUrl)) that swaps in .cc-fav-img-
+      placeholder showing the dish name on a cream background using CSS colour variables.
+      • Updated the Favourites Add to Cart handler to include image (and backfill line.image when merging existing
+      cart lines).
+  • Cart (pages/cart.html:121-124, js/cart.js:253-318, js/dish-details.js:390-396):
+      • Loaded ../js/menu-data.js before ../js/cart.js in pages/cart.html:123-124.
+      • Added findMenuDish(item) and resolveCartItemImage(item) in js/cart.js:253-276 so createCartItemCard(item,
+      index) displays the dish photo from item.image or falls back to getDishImageUrl(matchedDish || item)
+      (supporting items already saved in cc_cart without an image property), with onerror warning and initial-letter
+      fallback.
+      • Updated addSampleItems() in js/cart.js:662-686 to use images/menu/classic-margherita-pizza.webp and
+      images/menu/regular-fries.webp.
+      • Updated Add to Cart in js/dish-details.js:823-832 to store image in cc_cart (and backfill line.image when
+      merging).
+
+
+  Verification
+
+  • Re-read pages/cart.html, js/cart.js, css/favorites.css, js/favorites.js, and the edited regions of
+  js/dish-details.js from disk.
+  • Verified images/menu/classic-margherita-pizza.webp and images/menu/regular-fries.webp exist (Test-Path returned
+  True), Select-String found no hardcoded hex/hsl() colours in css/favorites.css, and git show --stat 6b9fde1
+  confirmed all 5 modified files (css/favorites.css, js/cart.js, js/dish-details.js, js/favorites.js, pages/cart.
+  html) are committed on main (6b9fde1). Live browser rendering was not run from the terminal.
+
+────────────────────────────────────────────────────────────
+> can u resolve the conflicts so i can merge
+
+○ Thought for 1m 10s (Merge state requires finalization after conflict resolution. Selected files revert to baselin...)
+● Ran (git status; git branch -vv; git diff --name-only --diff-filter=U; git log --oneline -n 10 --graph --all)
+● Explored 6 files (menu-data.js, dish-details.css, menu.css, +3)
+● Ran 3 commands (git show: failed · git checkout · Get-ChildItem -Force...)
+● Edited 6 files (menu-data.js, layout.js, menu.css, +3)
+● Ran 4 commands (+2 · git status · git diff --cached -- css/dish-details.css js/dish-details.js) (ctrl+o to expand)
+
+  All merge conflicts have been resolved and staged so you can conclude the merge.
+
+  What Was Resolved
+
+  • **css/dish-details.css**, **css/menu.css**, **js/dish-details.js**, **js/layout.js**, and js/menu.js: Removed all
+  conflict markers and kept the clean implementation (Canva footer credit, console.warn onerror fallbacks, shared
+  createImageWithFallback, Cart image payload, and CSS variable-only styling).
+  • js/menu-data.js: Cleaned up the auto-merge duplicate so there is only one getDishImageUrl(item) function
+  (computing slugs from item.name) and no extra image fields on MENU_ITEMS.
+  • Kept the incoming Catering, Deals, and Reservation files from origin/main staged (css/catering.css,
+  css/reservation.css, js/catering.js, js/reservation.js, pages/catering.html, pages/deals.html, pages/reservation.
+  html, and docs/ai-logs/26i-3125/session-0096aa3e-61e5-4189-9994-268e2eb8fa2b.jsonl).
+
+  Verification & Next Step
+
+  • Select-String confirmed zero conflict markers (<<<<<<<, =======, >>>>>>>) across css/*.css, js/*.js, pages/*.html,
+  and index.html, a single function getDishImageUrl(item) in js/menu-data.js:70, and no hardcoded
+  hex/rgb()/rgba()/hsl() colours in css/menu.css or css/dish-details.css.
+  • git status reports: All conflicts fixed but you are still merging.
+
+  Run the following to finish the merge and push when ready:
+
+    git commit
+
+────────────────────────────────────────────────────────────
+> the deals page is not linked with any other pages. Can you fix it? you have free hand. Moreoever there is
+  inconsistency in design too in the deals page which is conflicting with others
+  The deals page is only linked to reserve
+  so can u fix this issue so the overall website feels a whole and natural
+
+○ Thought for 22.5s (Discovery of structural divergence in the deals view reveals missing shared layout includes, i...)
+● Ran (git status -s; git log -n 5 --oneline)
+● Explored 7 files (deals.html, deal.css, deals.js, +4)
+● Ran (Select-String -Path *.html,pages/*.html,js/*.js -Pattern "deals\.html" -CaseSensitive:$...) (ctrl+o to expand)
+
+⚠ Individual quota reached. Please upgrade your subscription to increase your limits. Resets in 165h20m41s.
+Error ID: 86f2ad05-f141-46d8-84aa-1ca320ed957d-160
+
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+>
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+? for shortcuts                                                                        auto · Gemini 4 Hydrogen · mediu

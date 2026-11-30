@@ -1,0 +1,26 @@
+
+────────────────────────────────────────────────────────────
+> I own the Home, Menu and Dish Detail pages of our Crave Corner IICT project. Inspect my existing HTML, CSS and
+  JavaScript and make the smallest changes needed to fix these two behaviours. Keep the existing design, dish data,
+  prices and shared cart format.
+
+  1. Preserve the customer’s menu search and category when they open a dish and use “Back to Menu”. For example,
+  choosing Pizza and searching “tikka” shows one result. Opening Chicken Tikka Pizza and returning must restore Pizza,
+  “tikka” and that same result. Also test a dish opened directly from Home with no previous menu search.
+
+  2. Make the displayed maximum of 10 apply to the total quantity of one dish configuration in the cart. Count the
+  quantity already in the cart before adding more. Match dish ID, size and add-ons, regardless of add-on selection
+  order. If the requested addition would exceed 10, keep the cart unchanged and show how many more can be added.
+  Different sizes or add-ons should remain separate cart lines.
+
+  Test adding 8 and then 2 of the same configuration, then attempting one more. Reload and repeat the last attempt.
+  Also test two different pizza sizes, an invalid dish link and a search with zero results. Report the files changed
+  and the actual results.
+
+⚠ Individual quota reached. Please upgrade your subscription to increase your limits. Resets in 91h5m53s.
+Error ID: b7b6a2c0-f9b4-4eaf-ba05-a675ccb55793-1
+
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+>
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+? for shortcuts                                                                        auto · Gemini 4 Hydrogen · mediu
